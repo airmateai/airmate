@@ -250,7 +250,6 @@ footer .w{border-top:1px solid var(--line);padding-top:30px;padding-bottom:40px;
 </div></header>
 
 <section class="hero w" id="hero">
-  <div class="k xmas js-xmas"><span class="xm-dot"></span>Felices fiestas</div>
   <h1>
     <span class="ln"><span>Tu negocio,</span></span>
     <span class="ln"><span><em>a medida.</em></span></span>
@@ -472,29 +471,108 @@ gestoria:`<div class="cd a" style="left:26px;top:46px;width:70px;height:84px;pad
 <!-- Navidad: nieve suave en la portada (se apaga sola el 7-ene-2027) -->
 <style>
 #nieve{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.xmas{color:#c8102e;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.xm-dot{width:9px;height:9px;border-radius:50%;background:#c8102e;box-shadow:0 0 0 4px rgba(200,16,46,.14)}
-body.navidad::before{content:"";position:fixed;inset:0 0 auto;height:calc(4px + env(safe-area-inset-top,0px));z-index:20;pointer-events:none;
-  background:repeating-linear-gradient(-45deg,#c8102e 0 10px,#fff 10px 20px)}
+.ln{padding-top:.14em;margin-top:-.14em}
+.ln>span{position:relative}
+.nv-cap{position:absolute;left:0;top:0;pointer-events:none}
+#trineo{position:fixed;left:0;top:16vh;width:clamp(200px,26vw,340px);z-index:30;pointer-events:none;transform:translateX(-110%);will-change:transform}
+#trineo svg{display:block;width:100%;height:auto;animation:nvBob 1.6s ease-in-out infinite}
+@keyframes nvBob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
 .hero{position:relative}.hero>*:not(#nieve){position:relative;z-index:1}
 </style>
 <script>
 (function(){
   const fin=Date.now()>Date.parse('2027-01-07T23:59:59Z');
-  document.querySelectorAll('.js-xmas').forEach(e=>e.hidden=fin); if(!fin)document.body.classList.add('navidad');
   if(fin||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const h=document.getElementById('hero'); if(!h)return;
   const c=document.createElement('canvas'); c.id='nieve'; c.setAttribute('aria-hidden','true'); h.prepend(c);
   const x=c.getContext('2d'); let F=[],W=0,H=0,vis=true;
   function tam(){const d=Math.min(devicePixelRatio||1,2);W=h.clientWidth;H=h.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
-    F=Array.from({length:Math.round(W/14)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.25+Math.random()*.6,o:Math.random()*6,a:.35+Math.random()*.45,c:Math.random()<.22?'#c8102e':'#b9c3cf'}));}
+    F=Array.from({length:Math.round(W/14)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.25+Math.random()*.6,o:Math.random()*6,a:.35+Math.random()*.45}));}
   tam(); addEventListener('resize',tam);
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)requestAnimationFrame(paso);}).observe(h);
   function paso(t){if(!vis)return; x.clearRect(0,0,W,H);
     for(const f of F){f.y+=f.v;f.x+=Math.sin(t/1100+f.o)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
-      x.globalAlpha=f.a;x.fillStyle=f.c;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();}
+      x.globalAlpha=f.a;x.fillStyle='#b9c3cf';x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();}
     requestAnimationFrame(paso);}
   requestAnimationFrame(paso);
+})();
+</script>
+
+<script>
+(function(){
+  if(Date.now()>Date.parse('2027-01-07T23:59:59Z'))return;
+  /* ── Nieve posada encima de las letras del titular ── */
+  function capas(){
+    document.querySelectorAll('.nv-cap').forEach(c=>c.remove());
+    document.querySelectorAll('.hero h1 .ln>span').forEach((sp,k)=>{
+      const el=sp.querySelector('em')||sp, st=getComputedStyle(el), d=Math.min(devicePixelRatio||1,2), fs=parseFloat(st.fontSize);
+      const mk=document.createElement('i'); mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(mk);
+      const base=mk.offsetTop+(el===sp?0:0); mk.remove();
+      const w=Math.ceil(sp.offsetWidth+fs*.3), h=Math.ceil(sp.offsetHeight);
+      const m=document.createElement('canvas'); m.width=w; m.height=h; const mx=m.getContext('2d');
+      mx.font=st.fontStyle+' '+st.fontWeight+' '+st.fontSize+' '+st.fontFamily;
+      try{mx.letterSpacing=st.letterSpacing}catch(e){}
+      mx.fillStyle='#000'; mx.fillText(sp.textContent,0,base);
+      const px=mx.getImageData(0,0,w,h).data, top=new Array(w).fill(-1);
+      for(let x=0;x<w;x++)for(let y=0;y<h;y++){if(px[(y*w+x)*4+3]>140){top[x]=y;break;}}
+      const c=document.createElement('canvas'); c.className='nv-cap'; c.width=w*d; c.height=h*d; c.style.width=w+'px'; c.style.height=h+'px';
+      const x=c.getContext('2d'); x.scale(d,d);
+      const T=fs*.15; let seed=7+k*13; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+      const ph=[rnd()*6,rnd()*6,rnd()*6];
+      x.shadowColor='rgba(60,75,100,.45)'; x.shadowBlur=fs*.045; x.shadowOffsetY=fs*.012; x.fillStyle='#fff';
+      let i=0;
+      while(i<w){ if(top[i]<0){i++;continue;}
+        let j=i; while(j<w&&top[j]>=0&&Math.abs(top[j]-top[i])<fs*.09)j++;
+        if(j-i>fs*.06){ x.beginPath();
+          for(let u=i;u<j;u++){const e=Math.min(1,(u-i)/(fs*.05),(j-1-u)/(fs*.05));
+            const t=T*(.55+.25*Math.sin(u*.09+ph[0])+.2*Math.sin(u*.23+ph[1]))*Math.sqrt(Math.max(0,e));
+            const yy=top[u]+fs*.02-t; u===i?x.moveTo(u,yy):x.lineTo(u,yy);}
+          for(let u=j-1;u>=i;u--)x.lineTo(u,top[u]+fs*.035);
+          x.closePath(); x.fill();
+          if(rnd()<.35){const u=i+Math.floor((j-i)*rnd()); x.beginPath(); x.ellipse(u,top[u]+fs*.03,fs*.012,fs*.03,0,0,6.283); x.fill();}
+        }
+        i=j;}
+      sp.appendChild(c);
+    });
+  }
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(capas,50));
+  let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(capas,200)});
+
+  /* ── Papá Noel en trineo cruzando la web ── */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ink='#111';
+  const reno=(dx)=>`<g transform="translate(${dx} 0)">
+    <path d="M0 40 C4 31 16 29 30 31 C36 31 40 27 42 22 L46 16 C47 13 52 13 53 16 L55 20 C56 23 54 26 51 27 C48 29 46 33 45 37 C44 42 40 45 34 45 L12 46 C6 46 1 45 0 40Z" fill="${ink}"/>
+    <path d="M47 15 L44 6 M44 6 L40 3 M44 6 L46 1 M51 14 L54 5 M54 5 L58 2 M54 5 L53 0" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M8 45 L2 55 L-3 57 M14 45 L12 56 M30 45 L38 53 L43 52 M36 44 L44 50" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M0 40 L-6 36" stroke="${ink}" stroke-width="3" stroke-linecap="round"/></g>`;
+  const svg=`<svg viewBox="-4 -6 330 76" aria-hidden="true">
+    <path d="M118 44 L176 36 M118 44 L238 36" stroke="${ink}" stroke-width="1.2" opacity=".7"/>
+    <g transform="translate(6 6)">
+      <path d="M4 50 C2 60 10 64 22 64 L96 64 C104 64 108 60 110 56" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M22 64 L26 56 M84 64 L80 56" stroke="${ink}" stroke-width="3"/>
+      <path d="M10 26 C8 40 12 56 28 57 L88 57 C100 57 108 50 112 38 L104 36 C98 46 92 48 84 48 L34 48 C26 48 24 40 26 26Z" fill="${ink}"/>
+      <path d="M26 30 C22 18 30 10 44 16 L50 22 C56 20 64 22 66 30 L66 44 L28 44Z" fill="#7a5a3a"/>
+      <circle cx="78" cy="32" r="14" fill="#c8102e"/>
+      <rect x="64" y="38" width="28" height="12" rx="3" fill="#c8102e"/>
+      <path d="M68 44 L92 44" stroke="#fff" stroke-width="3"/>
+      <circle cx="80" cy="14" r="8" fill="#f2c9a5"/>
+      <path d="M72 14 C72 24 88 24 88 14 C86 20 74 20 72 14Z" fill="#fff"/>
+      <path d="M71 11 C72 0 84 -4 92 4 L97 10 L88 8 C86 8 84 9 71 11Z" fill="#c8102e"/>
+      <circle cx="98" cy="11" r="3" fill="#fff"/><rect x="70" y="9" width="20" height="4" rx="2" fill="#fff"/>
+      <path d="M90 30 C98 28 104 34 110 36" stroke="#c8102e" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g transform="translate(176 6)">${reno(0)}</g>
+    <g transform="translate(238 2)">${reno(0)}<circle cx="57" cy="21" r="3.4" fill="#c8102e"/></g>
+  </svg>`;
+  const t=document.createElement('div'); t.id='trineo'; t.innerHTML=svg; document.body.appendChild(t);
+  function vuelo(){
+    const y=8+Math.random()*30; t.style.top=y+'vh';
+    const a=t.animate([{transform:'translateX(-110%) translateY(0)'},{transform:'translateX(50vw) translateY(-3vh)'},{transform:'translateX(calc(100vw + 10%)) translateY(2vh)'}],
+      {duration:Math.max(9000,innerWidth*9),easing:'linear'});
+    a.onfinish=()=>setTimeout(vuelo,14000+Math.random()*10000);
+  }
+  setTimeout(vuelo,2500);
 })();
 </script>
 </body>
