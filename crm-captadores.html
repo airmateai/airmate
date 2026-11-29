@@ -119,6 +119,30 @@ input,select,textarea{font-family:inherit;}
 .goal-bar-wrap{margin-top:16px;height:10px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden;position:relative;z-index:1;}
 .goal-bar{height:100%;background:linear-gradient(90deg,var(--gold),#e8c97a);border-radius:6px;transition:width .4s;}
 .goal-note{font-size:12px;color:#a9bce6;margin-top:10px;position:relative;z-index:1;}
+/* ── Meta Courchevel (nieve) ── */
+.cv-card{position:relative;overflow:hidden;border-radius:var(--radius);margin-bottom:24px;color:#fff;padding:26px 28px 0;
+  background:linear-gradient(180deg,#0b2545 0%,#1d4e89 55%,#7fa7d6 100%);}
+.cv-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.cv-mont{position:relative;z-index:1;display:block;width:calc(100% + 56px);margin:18px -28px 0;height:90px}
+.cv-in{position:relative;z-index:2}
+.cv-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cv-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#cfe0f5;font-weight:700}
+.cv-tit{font-family:var(--display);font-size:22px;font-weight:800;margin-top:2px}
+.cv-num{font-family:var(--display);font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.cv-num small{font-size:18px;color:#cfe0f5}
+.cv-eur{font-size:13px;color:#e4eefa;margin-top:4px;text-align:right}
+.cv-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:18px}
+.cv-grid i{font-style:normal;text-align:center;font-size:15px;line-height:1;color:rgba(255,255,255,.22);transition:color .3s,transform .3s}
+.cv-grid i.on{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.8)}
+.cv-grid i.next{color:#ffd27a;transform:scale(1.25)}
+.cv-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cv-acc input{flex:1;min-width:160px;padding:10px 12px;border-radius:8px;border:0;font-size:13px}
+.cv-acc button{padding:10px 16px;border-radius:8px;border:0;font-weight:800;font-size:13px;cursor:pointer}
+.cv-add{background:#fff;color:#0b2545}
+.cv-undo{background:rgba(255,255,255,.15);color:#fff}
+.cv-acc button:disabled{opacity:.5;cursor:default}
+.cv-log{font-size:12.5px;color:#e4eefa;margin-top:10px;min-height:18px}
+@media(max-width:600px){.cv-grid{grid-template-columns:repeat(10,1fr)}.cv-grid i{font-size:17px}}
 
 /* tabs */
 .tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:0;}
@@ -1076,6 +1100,27 @@ body{background:
       <div class="page-hd">
         <div><h1>Modo <em>escalado</em></h1><div class="page-sub" id="esc-sub">Objetivo: 4 clientes y 10.000 € al mes</div></div>
       </div>
+      <div class="cv-card" id="cv-card">
+        <canvas class="cv-snow" id="cv-snow" aria-hidden="true"></canvas>
+        <div class="cv-in">
+          <div class="cv-top">
+            <div><div class="cv-eyebrow">🎿 Meta · Courchevel 1850</div><div class="cv-tit">100 vídeos a 25 €</div></div>
+            <div><div class="cv-num" id="cv-num">0<small> / 100</small></div><div class="cv-eur" id="cv-eur">0 € de 2.500 €</div></div>
+          </div>
+          <div class="cv-grid" id="cv-grid" aria-label="Un copo por vídeo vendido"></div>
+          <div class="cv-acc">
+            <input id="cv-cli" placeholder="Cliente (opcional)" maxlength="60">
+            <button class="cv-add" id="cv-add" onclick="cvAdd()">+1 vídeo vendido</button>
+            <button class="cv-undo" id="cv-undo" onclick="cvUndo()">Deshacer</button>
+          </div>
+          <div class="cv-log" id="cv-log"></div>
+        </div>
+        <svg class="cv-mont" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 90 L0 62 L70 30 L120 52 L190 8 L250 46 L300 26 L360 58 L430 14 L500 48 L560 32 L600 50 L600 90Z" fill="#eaf2fb"/>
+          <path d="M0 90 L0 75 L90 52 L160 70 L240 48 L330 74 L420 50 L520 72 L600 60 L600 90Z" fill="#ffffff"/>
+          <path d="M190 8 L172 20 L182 18 L190 24 L198 18 L208 22Z M430 14 L414 25 L424 23 L432 28 L440 22 L448 26Z" fill="#c9daee"/>
+        </svg>
+      </div>
       <div class="goal-card" id="meta-card" style="display:none">
         <div class="goal-top">
           <div class="goal-title" id="meta-tit">Meta<span id="meta-sub"></span></div>
@@ -1902,8 +1947,67 @@ async function metaDel(id){
   META_PAGOS=META_PAGOS.filter(p=>p.id!==id); renderMeta(); toast('Pago quitado','success');
 }
 
+// ═══════════ META COURCHEVEL (100 vídeos a 25 €) · usa am_crm_metas (activa=false) + am_crm_meta_pagos ═══════════
+const CV_TIT='Courchevel · 100 vídeos', CV_N=100, CV_P=25;
+let CV=null, CV_PAGOS=[], CV_OK=false, CV_BUSY=false;
+async function cvCargar(){
+  const r=await SB.from('am_crm_metas').select('*').eq('titulo',CV_TIT).order('created_at').limit(1);
+  if(r.error){CV_OK=true;return;}
+  CV=(r.data||[])[0]||null;
+  if(CV){const p=await SB.from('am_crm_meta_pagos').select('*').eq('meta_id',CV.id).order('created_at',{ascending:false});CV_PAGOS=p.data||[];}
+  CV_OK=true;
+}
+function renderCourch(){
+  const card=document.getElementById('cv-card'); if(!card)return;
+  if(!CV_OK){cvCargar().then(renderCourch);return;}
+  const n=CV_PAGOS.length, g=document.getElementById('cv-grid');
+  if(!g.children.length){for(let i=0;i<CV_N;i++){const e=document.createElement('i');e.textContent='❄';g.appendChild(e);}}
+  [...g.children].forEach((e,i)=>{e.classList.toggle('on',i<n);e.classList.toggle('next',i===n);});
+  document.getElementById('cv-num').innerHTML=n+'<small> / '+CV_N+'</small>';
+  const falta=Math.max(0,(CV_N-n)*CV_P);
+  document.getElementById('cv-eur').textContent=eur0(n*CV_P)+' de '+eur0(CV_N*CV_P)+(falta?' · faltan '+eur0(falta):' · ¡a la nieve!');
+  const u=CV_PAGOS[0];
+  document.getElementById('cv-log').textContent=n>=CV_N?'🏔️ ¡100 vídeos! Haz la maleta para Courchevel.':u?'Último: '+u.concepto+' · '+new Date(u.created_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'Pulsa «+1» cada vez que cobres un vídeo.';
+  document.getElementById('cv-add').disabled=CV_BUSY; document.getElementById('cv-undo').disabled=CV_BUSY||!n;
+  cvNieve();
+}
+async function cvAdd(){
+  if(CV_BUSY)return; CV_BUSY=true; renderCourch();
+  try{
+    if(!CV){const r=await SB.from('am_crm_metas').insert({titulo:CV_TIT,objetivo:CV_N*CV_P,activa:false}).select().single();
+      if(r.error)throw r.error; CV=r.data;}
+    const cli=document.getElementById('cv-cli').value.trim();
+    const {data,error}=await SB.from('am_crm_meta_pagos').insert({meta_id:CV.id,importe:CV_P,concepto:'Vídeo #'+(CV_PAGOS.length+1)+(cli?' · '+cli:''),fecha:todayStr()}).select().single();
+    if(error)throw error;
+    CV_PAGOS.unshift(data); document.getElementById('cv-cli').value='';
+    toast(CV_PAGOS.length>=CV_N?'¡100! Nos vamos a Courchevel 🎿':'❄ Vídeo '+CV_PAGOS.length+' de '+CV_N,'success');
+  }catch(e){toast('No se pudo guardar: '+(e.message||e),'error');}
+  CV_BUSY=false; renderCourch();
+}
+async function cvUndo(){
+  const u=CV_PAGOS[0]; if(!u||CV_BUSY)return; CV_BUSY=true; renderCourch();
+  const {error}=await SB.from('am_crm_meta_pagos').delete().eq('id',u.id);
+  if(error)toast('No se pudo deshacer: '+error.message,'error'); else {CV_PAGOS.shift(); toast('Último vídeo quitado','success');}
+  CV_BUSY=false; renderCourch();
+}
+let CV_RAF=0;
+function cvNieve(){
+  const c=document.getElementById('cv-snow'); if(!c||CV_RAF||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const x=c.getContext('2d'); let F=[];
+  const tam=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);
+    F=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random()*r.width,y:Math.random()*r.height,r:.8+Math.random()*2.2,v:.3+Math.random()*.8,o:Math.random()*6}));};
+  tam(); if(!window.CV_RS){window.CV_RS=1;addEventListener('resize',()=>{CV_RAF&&cancelAnimationFrame(CV_RAF);CV_RAF=0;cvNieve();});}
+  const paso=t=>{
+    if(!document.getElementById('page-escalar')?.classList.contains('active')){CV_RAF=0;return;}
+    const w=c.clientWidth,h=c.clientHeight; x.clearRect(0,0,w,h); x.fillStyle='rgba(255,255,255,.85)';
+    for(const f of F){f.y+=f.v;f.x+=Math.sin(t/900+f.o)*.35; if(f.y>h+4){f.y=-4;f.x=Math.random()*w;}
+      x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();}
+    CV_RAF=requestAnimationFrame(paso);};
+  CV_RAF=requestAnimationFrame(paso);
+}
+
 function renderEscalar(){
-  renderMeta();
+  renderMeta(); renderCourch();
   const ahora=new Date(), hoy=todayStr();
   const lunes=new Date(ahora); lunes.setHours(0,0,0,0); lunes.setDate(lunes.getDate()-((lunes.getDay()+6)%7));
   const mesIni=new Date(ahora.getFullYear(),ahora.getMonth(),1);
