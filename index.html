@@ -474,9 +474,8 @@ gestoria:`<div class="cd a" style="left:26px;top:46px;width:70px;height:84px;pad
 .ln{padding-top:.14em;margin-top:-.14em}
 .ln>span{position:relative}
 .nv-cap{position:absolute;left:0;top:0;pointer-events:none}
-#trineo{position:fixed;left:0;top:16vh;width:clamp(200px,26vw,340px);z-index:30;pointer-events:none;transform:translateX(-110%);will-change:transform}
-#trineo svg{display:block;width:100%;height:auto;animation:nvBob 1.6s ease-in-out infinite}
-@keyframes nvBob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+#trineo{position:fixed;left:0;top:0;width:clamp(200px,26vw,340px);z-index:30;pointer-events:none;transform:translateX(-110%);will-change:transform}
+#trineo svg{display:block;width:100%;height:auto;overflow:visible}
 .hero{position:relative}.hero>*:not(#nieve){position:relative;z-index:1}
 </style>
 <script>
@@ -541,14 +540,15 @@ gestoria:`<div class="cd a" style="left:26px;top:46px;width:70px;height:84px;pad
   /* ── Papá Noel en trineo cruzando la web ── */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const ink='#111';
-  const reno=(dx)=>`<g transform="translate(${dx} 0)">
+  const reno=(id,nariz,tx,ty)=>`<g id="${id}"><g transform="translate(${tx} ${ty})"><g class="cu">
     <path d="M0 40 C4 31 16 29 30 31 C36 31 40 27 42 22 L46 16 C47 13 52 13 53 16 L55 20 C56 23 54 26 51 27 C48 29 46 33 45 37 C44 42 40 45 34 45 L12 46 C6 46 1 45 0 40Z" fill="${ink}"/>
     <path d="M47 15 L44 6 M44 6 L40 3 M44 6 L46 1 M51 14 L54 5 M54 5 L58 2 M54 5 L53 0" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-    <path d="M8 45 L2 55 L-3 57 M14 45 L12 56 M30 45 L38 53 L43 52 M36 44 L44 50" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <path d="M0 40 L-6 36" stroke="${ink}" stroke-width="3" stroke-linecap="round"/></g>`;
-  const svg=`<svg viewBox="-4 -6 330 76" aria-hidden="true">
-    <path d="M118 44 L176 36 M118 44 L238 36" stroke="${ink}" stroke-width="1.2" opacity=".7"/>
-    <g transform="translate(6 6)">
+    <path d="M0 40 L-6 36" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>${nariz?'<circle cx="57" cy="21" r="3.4" fill="#c8102e"/>':''}</g>
+    <path class="pt" d="M10 44 L4 55 L-1 57 M14 44 L12 56" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path class="pd" d="M32 44 L38 53 L43 52 M36 43 L43 50" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/></g></g>`;
+  const svg=`<svg viewBox="-4 -16 330 96" aria-hidden="true">
+    <path id="riendas" stroke="${ink}" stroke-width="1.1" opacity=".65" fill="none"/>
+    <g id="nvS"><g transform="translate(6 6)">
       <path d="M4 50 C2 60 10 64 22 64 L96 64 C104 64 108 60 110 56" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>
       <path d="M22 64 L26 56 M84 64 L80 56" stroke="${ink}" stroke-width="3"/>
       <path d="M10 26 C8 40 12 56 28 57 L88 57 C100 57 108 50 112 38 L104 36 C98 46 92 48 84 48 L34 48 C26 48 24 40 26 26Z" fill="${ink}"/>
@@ -561,16 +561,40 @@ gestoria:`<div class="cd a" style="left:26px;top:46px;width:70px;height:84px;pad
       <path d="M71 11 C72 0 84 -4 92 4 L97 10 L88 8 C86 8 84 9 71 11Z" fill="#c8102e"/>
       <circle cx="98" cy="11" r="3" fill="#fff"/><rect x="70" y="9" width="20" height="4" rx="2" fill="#fff"/>
       <path d="M90 30 C98 28 104 34 110 36" stroke="#c8102e" stroke-width="5" stroke-linecap="round" fill="none"/>
-    </g>
-    <g transform="translate(176 6)">${reno(0)}</g>
-    <g transform="translate(238 2)">${reno(0)}<circle cx="57" cy="21" r="3.4" fill="#c8102e"/></g>
+    </g></g>
+    ${reno("nvR1",false,176,6)}${reno("nvR2",true,238,2)}
   </svg>`;
   const t=document.createElement('div'); t.id='trineo'; t.innerHTML=svg; document.body.appendChild(t);
+  const S=t.querySelector('#nvS'), R1=t.querySelector('#nvR1'), R2=t.querySelector('#nvR2'), RI=t.querySelector('#riendas');
+  /* Vuelo: las tres piezas siguen la MISMA curva (los renos tiran y el trineo va detrás),
+     cada una se inclina según la pendiente, los renos galopan y la velocidad respira. */
+  const P=[{el:S,x:60,bx:6,cy:40},{el:R1,x:206,bx:176,cy:36},{el:R2,x:268,bx:238,cy:32}];
   function vuelo(){
-    const y=8+Math.random()*30; t.style.top=y+'vh';
-    const a=t.animate([{transform:'translateX(-110%) translateY(0)'},{transform:'translateX(50vw) translateY(-3vh)'},{transform:'translateX(calc(100vw + 10%)) translateY(2vh)'}],
-      {duration:Math.max(9000,innerWidth*9),easing:'linear'});
-    a.onfinish=()=>setTimeout(vuelo,14000+Math.random()*10000);
+    const W=innerWidth, H=innerHeight, w=t.offsetWidth, k=w/330;
+    const y0=H*(.2+Math.random()*.2), A=H*(.05+Math.random()*.04), L1=W*(.5+Math.random()*.3), L2=W*(.19+Math.random()*.08);
+    const f1=Math.random()*6.3, f2=Math.random()*6.3, sube=(Math.random()<.5?-1:1)*H*.08;
+    const y=X=>y0+A*Math.sin(X/L1+f1)+A*.35*Math.sin(X/L2+f2)+sube*(X/W);
+    const v=Math.max(.11,W/9000);           // px por ms
+    let x=-w*1.1, last=performance.now(), t0=last;
+    function paso(now){
+      const dt=Math.min(50,now-last); last=now; const s=(now-t0)/1000;
+      x+=dt*v*(1+.18*Math.sin(s*.9)+.07*Math.sin(s*2.3));
+      const base=y(x+P[0].x*k);
+      t.style.transform=`translate(${x}px,${base-40*k}px)`;
+      const pos=P.map((p,i)=>{
+        const X=x+p.x*k, d=(y(X+4)-y(X-4))/8, ang=Math.atan(d)*57.3*.8;
+        const gal=i?Math.sin(s*13+i*1.7):0;           // galope
+        const dy=(y(X)-base)/k-(i?Math.abs(gal)*2.2:0);
+        p.el.setAttribute('transform',`translate(0 ${dy.toFixed(2)}) rotate(${ang.toFixed(2)} ${p.x} ${p.cy})`);
+        if(i){const a=gal*22; p.el.querySelector('.pd').setAttribute('transform',`rotate(${-a} 34 44)`);
+              p.el.querySelector('.pt').setAttribute('transform',`rotate(${a*.8} 12 44)`);
+              p.el.querySelector('.cu').setAttribute('transform',`rotate(${gal*-2} 28 40)`);}
+        return dy;});
+      RI.setAttribute('d',`M118 ${44+pos[0]} Q150 ${42+(pos[0]+pos[1])/2} 182 ${40+pos[1]} M182 ${40+pos[1]} Q215 ${38+(pos[1]+pos[2])/2} 244 ${36+pos[2]}`);
+      if(x<W+20) requestAnimationFrame(paso);
+      else { t.style.transform='translateX(-110%)'; setTimeout(vuelo,14000+Math.random()*10000); }
+    }
+    requestAnimationFrame(paso);
   }
   setTimeout(vuelo,2500);
 })();
