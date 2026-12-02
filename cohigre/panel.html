@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Cohigre Tanks</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/logo.png">
+<style>
+:root{--teal:#1bc3b5;--azul:#0978ab;--azul-d:#06557a;--ink:#0e2230;--ink2:#3c5260;--gris:#6b7d88;--linea:#dde6ea;--fondo:#f2f6f7;--verde:#1f9d55;--rojo:#c0392b;--amb:#c98a00}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--fondo);font-size:14px}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#c8d6dc;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+aside img{width:100%;background:#fff;border-radius:8px;padding:8px;margin-bottom:16px}
+aside button{background:none;border:0;color:inherit;text-align:left;padding:10px 12px;border-radius:8px;font-weight:600;display:flex;justify-content:space-between}
+aside button.on,aside button:hover{background:#1c3646;color:#fff}
+aside .n{background:var(--teal);color:var(--ink);border-radius:10px;padding:0 7px;font-size:12px}
+aside .demo{margin-top:auto;font-size:12px;color:#8aa3ad;line-height:1.4}
+main{padding:24px 28px;overflow:auto}
+h1{font-family:"Barlow Condensed";font-size:34px;margin:0 0 4px}
+.sub{color:var(--gris);margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:16px}
+.kpi span{color:var(--gris);font-size:13px}.kpi b{display:block;font-family:"Barlow Condensed";font-size:32px;margin-top:4px}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:12px;align-items:start}
+.col{background:#e6eef1;border-radius:10px;padding:10px;min-height:200px}
+.col h3{margin:0 0 10px;font-size:13px;display:flex;justify-content:space-between;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.col.over{outline:2px dashed var(--azul)}
+.tar{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;border-left:4px solid var(--azul);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tar[data-t="Depósito"]{border-left-color:var(--teal)}.tar[data-t="Depuradora"]{border-left-color:#7a5bd6}.tar[data-t="Mantenimiento"]{border-left-color:var(--amb)}
+.tar b{display:block}.tar small{color:var(--gris);display:block;margin-top:2px}
+.tar .imp{font-weight:700;color:var(--azul-d);margin-top:6px}
+.tar .alerta{color:var(--rojo);font-weight:600;font-size:12px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:#eef3f5;color:var(--ink2);margin-right:4px}
+.tag.web{background:#e1f6f4;color:#0e7f76}.tag.ej{background:#f3eee1;color:#8a6a10}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--linea)}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--linea)}th{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:var(--azul);color:#fff}.btn.sec{background:#e6eef1;color:var(--ink)}.btn.ok{background:var(--verde)}
+.cap{position:fixed;inset:0;background:rgba(14,34,48,.45);display:none;align-items:flex-start;justify-content:flex-end;z-index:50}
+.cap.on{display:flex}
+.det{background:#fff;width:min(480px,100%);height:100vh;overflow:auto;padding:24px}
+.det h2{font-family:"Barlow Condensed";font-size:30px;margin:0}
+.fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--linea)}.fila span{color:var(--gris)}
+.det label{display:block;font-weight:600;margin:14px 0 6px}
+.det input,.det select,.det textarea{width:100%;padding:10px;border:1px solid #c9d6dc;border-radius:8px;font:inherit}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hist{margin-top:16px;font-size:13px;color:var(--ink2)}.hist div{padding:6px 0;border-bottom:1px dashed var(--linea)}
+.vista{display:none}.vista.on{display:block}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{flex-direction:row;overflow:auto}aside img,.demo{display:none}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <img src="img/logo.png" alt="Cohigre Tanks">
+  <button data-v="inicio" class="on">Inicio</button>
+  <button data-v="pres">Presupuestos <span class="n" id="n-nuevos">0</span></button>
+  <button data-v="mant">Mantenimientos <span class="n" id="n-mant">0</span></button>
+  <button data-v="cli">Clientes</button>
+  <p class="demo">Panel de muestra. Las solicitudes de ejemplo llevan la etiqueta «Ejemplo». Lo que pidas en la web de muestra aparece aquí como «Web».</p>
+</aside>
+<main>
+  <section class="vista on" id="v-inicio">
+    <h1>Buenos días</h1><p class="sub" id="hoy"></p>
+    <div class="kpis">
+      <div class="kpi"><span>Solicitudes nuevas</span><b id="k1"></b></div>
+      <div class="kpi"><span>Presupuestado pendiente</span><b id="k2"></b></div>
+      <div class="kpi"><span>Aceptado este año</span><b id="k3"></b></div>
+      <div class="kpi"><span>Presupuestos aceptados</span><b id="k4"></b></div>
+    </div>
+    <h3 style="font-family:'Barlow Condensed';font-size:24px;margin:0 0 10px">Para hoy</h3>
+    <table><thead><tr><th>Qué</th><th>Cliente</th><th>Detalle</th><th></th></tr></thead><tbody id="tareas"></tbody></table>
+  </section>
+  <section class="vista" id="v-pres">
+    <h1>Presupuestos</h1><p class="sub">Arrastra cada tarjeta a su estado. Haz clic para ver la ficha.</p>
+    <div class="kan" id="kan"></div>
+  </section>
+  <section class="vista" id="v-mant">
+    <h1>Mantenimientos</h1><p class="sub">Revisiones de depuradoras, piscinas y equipos. El panel te avisa cuando toca.</p>
+    <table><thead><tr><th>Cliente</th><th>Equipo</th><th>Isla</th><th>Próxima revisión</th><th></th></tr></thead><tbody id="mant"></tbody></table>
+  </section>
+  <section class="vista" id="v-cli">
+    <h1>Clientes</h1><p class="sub">Todos los que han pedido presupuesto, con su historial.</p>
+    <table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Isla</th><th>Solicitudes</th><th>Importe aceptado</th></tr></thead><tbody id="cli"></tbody></table>
+  </section>
+</main>
+</div>
+<div class="cap" id="cap"><div class="det" id="det"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const EST=['Nuevo','Visita','Presupuesto enviado','Aceptado','Instalado','Perdido'];
+const eur=n=>(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const dias=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const hace=n=>new Date(Date.now()-n*864e5).toISOString();
+const EJ=[
+ {ref:'CT-EJ01',fecha:hace(0),tipo:'Piscina',detalles:{'Tamaño aproximado':'Mediana (5–7 m)','Colocación':'Enterrada','Extras':'Con escalera o bancada'},isla:'Tenerife',zona:'Tacoronte',nombre:'Carmen (ejemplo)',telefono:'600 000 001',estado:'Nuevo',importe:0,origen:'Ejemplo'},
+ {ref:'CT-EJ02',fecha:hace(2),tipo:'Depósito',detalles:{'Uso':'Contra incendios','Volumen aproximado':'20–100 m³','Instalación':'Enterrado'},isla:'Gran Canaria',zona:'Telde',nombre:'Nave industrial (ejemplo)',telefono:'600 000 002',estado:'Visita',importe:0,visita:dias(1),origen:'Ejemplo'},
+ {ref:'CT-EJ03',fecha:hace(6),tipo:'Depuradora',detalles:{'Para':'Hotel o restaurante','Personas o equivalente':'50–200','Situación':'Sustituir una existente'},isla:'Lanzarote',zona:'Yaiza',nombre:'Hotel (ejemplo)',telefono:'600 000 003',estado:'Presupuesto enviado',importe:38500,enviado:hace(6),origen:'Ejemplo'},
+ {ref:'CT-EJ04',fecha:hace(9),tipo:'Piscina',detalles:{'Tamaño aproximado':'Pequeña (hasta 5 m)','Colocación':'Elevada o en superficie','Extras':'Con spa'},isla:'Tenerife',zona:'Adeje',nombre:'Javier (ejemplo)',telefono:'600 000 004',estado:'Presupuesto enviado',importe:14900,enviado:hace(4),origen:'Ejemplo'},
+ {ref:'CT-EJ05',fecha:hace(20),tipo:'Depósito',detalles:{'Uso':'Agua potable','Volumen aproximado':'5–20 m³','Instalación':'En azotea'},isla:'La Palma',zona:'Los Llanos',nombre:'Comunidad (ejemplo)',telefono:'600 000 005',estado:'Aceptado',importe:7200,origen:'Ejemplo'},
+ {ref:'CT-EJ06',fecha:hace(45),tipo:'Piscina',detalles:{'Tamaño aproximado':'Grande (más de 7 m)','Colocación':'Enterrada','Extras':'Con instalación completa'},isla:'Tenerife',zona:'La Orotava',nombre:'Familia (ejemplo)',telefono:'600 000 006',estado:'Instalado',importe:22800,origen:'Ejemplo'},
+ {ref:'CT-EJ07',fecha:hace(30),tipo:'Depuradora',detalles:{'Para':'Vivienda','Personas o equivalente':'Hasta 10','Situación':'Obra nueva'},isla:'Tenerife',zona:'El Rosario',nombre:'Pedro (ejemplo)',telefono:'600 000 007',estado:'Perdido',importe:5400,motivo:'Precio',origen:'Ejemplo'}
+];
+const MANT0=[
+ {cli:'Hotel (ejemplo)',eq:'Depuradora MBBR',isla:'Lanzarote',prox:dias(-2)},
+ {cli:'Familia (ejemplo)',eq:'Piscina y filtración',isla:'Tenerife',prox:dias(3)},
+ {cli:'Nave industrial (ejemplo)',eq:'Grupo contra incendios',isla:'Gran Canaria',prox:dias(21)},
+ {cli:'Comunidad (ejemplo)',eq:'Depósito agua potable',isla:'La Palma',prox:dias(60)}
+];
+let S=JSON.parse(localStorage.getItem('cohigre_panel')||'null')||{pres:EJ,mant:MANT0,hist:{}};
+function sinc(){const web=JSON.parse(localStorage.getItem('cohigre_leads')||'[]');web.forEach(l=>{if(!S.pres.find(p=>p.ref===l.ref))S.pres.unshift({...l,importe:0})});guarda()}
+function guarda(){localStorage.setItem('cohigre_panel',JSON.stringify(S))}
+function hist(ref,t){(S.hist[ref]=S.hist[ref]||[]).unshift(new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+' · '+t)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function diasDesde(iso){return Math.floor((Date.now()-new Date(iso))/864e5)}
+function pinta(){
+ const P=S.pres;
+ $('#n-nuevos').textContent=P.filter(p=>p.estado==='Nuevo').length;
+ $('#n-mant').textContent=S.mant.filter(m=>m.prox<=dias(7)).length;
+ $('#hoy').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ $('#k1').textContent=P.filter(p=>p.estado==='Nuevo').length;
+ $('#k2').textContent=eur(P.filter(p=>p.estado==='Presupuesto enviado').reduce((a,p)=>a+(+p.importe||0),0));
+ $('#k3').textContent=eur(P.filter(p=>['Aceptado','Instalado'].includes(p.estado)).reduce((a,p)=>a+(+p.importe||0),0));
+ const env=P.filter(p=>['Aceptado','Instalado','Perdido','Presupuesto enviado'].includes(p.estado)).length,ac=P.filter(p=>['Aceptado','Instalado'].includes(p.estado)).length;
+ $('#k4').textContent=env?Math.round(ac/env*100)+' %':'—';
+ const T=[];
+ P.filter(p=>p.estado==='Nuevo').forEach(p=>T.push(['Llamar',p,`${p.tipo} · ${p.isla}${p.zona?' · '+p.zona:''}`]));
+ P.filter(p=>p.estado==='Visita').forEach(p=>T.push(['Visita',p,p.visita?'Visita el '+new Date(p.visita).toLocaleDateString('es-ES'):'Concertar visita']));
+ P.filter(p=>p.estado==='Presupuesto enviado'&&p.enviado&&diasDesde(p.enviado)>=3).forEach(p=>T.push(['Seguimiento',p,`Presupuesto de ${eur(p.importe)} enviado hace ${diasDesde(p.enviado)} días`]));
+ S.mant.filter(m=>m.prox<=dias(7)).forEach(m=>T.push(['Revisión',{nombre:m.cli},`${m.eq} · ${m.prox<dias(0)?'atrasada':'el '+new Date(m.prox).toLocaleDateString('es-ES')}`]));
+ $('#tareas').innerHTML=T.map(([q,p,d])=>`<tr><td><b>${q}</b></td><td>${esc(p.nombre)}</td><td>${esc(d)}</td><td>${p.ref?`<button class="btn sec" data-ref="${p.ref}">Abrir</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">Nada pendiente hoy.</td></tr>';
+ $('#kan').innerHTML=EST.map(e=>{const L=P.filter(p=>p.estado===e);return `<div class="col" data-e="${e}"><h3>${e}<span>${L.length}</span></h3>${L.map(p=>`<div class="tar" draggable="true" data-ref="${p.ref}" data-t="${p.tipo}"><span class="tag ${p.origen==='Web'?'web':'ej'}">${p.origen==='Web'?'Web':'Ejemplo'}</span><span class="tag">${p.tipo}</span><b>${esc(p.nombre)}</b><small>${esc(p.isla)}${p.zona?' · '+esc(p.zona):''} · hace ${diasDesde(p.fecha)} d</small>${+p.importe?`<div class="imp">${eur(p.importe)}</div>`:''}${p.estado==='Presupuesto enviado'&&p.enviado&&diasDesde(p.enviado)>=3?'<div class="alerta">Toca llamar para seguimiento</div>':''}</div>`).join('')}</div>`}).join('');
+ $('#mant').innerHTML=S.mant.slice().sort((a,b)=>a.prox.localeCompare(b.prox)).map((m,i)=>`<tr><td>${esc(m.cli)}</td><td>${esc(m.eq)}</td><td>${esc(m.isla)}</td><td style="color:${m.prox<dias(0)?'var(--rojo)':m.prox<=dias(7)?'var(--amb)':'inherit'};font-weight:600">${new Date(m.prox).toLocaleDateString('es-ES')}${m.prox<dias(0)?' · atrasada':''}</td><td><button class="btn ok" data-m="${esc(m.cli)}|${esc(m.eq)}">Hecha → +6 meses</button></td></tr>`).join('');
+ const C={};P.forEach(p=>{const c=C[p.telefono]=C[p.telefono]||{nombre:p.nombre,tel:p.telefono,isla:p.isla,n:0,ac:0};c.n++;if(['Aceptado','Instalado'].includes(p.estado))c.ac+=+p.importe||0});
+ $('#cli').innerHTML=Object.values(C).map(c=>`<tr><td>${esc(c.nombre)}</td><td>${esc(c.tel)}</td><td>${esc(c.isla)}</td><td>${c.n}</td><td>${eur(c.ac)}</td></tr>`).join('');
+ $$('.tar').forEach(t=>{t.onclick=()=>abre(t.dataset.ref);t.ondragstart=e=>e.dataTransfer.setData('ref',t.dataset.ref)});
+ $$('.col').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{e.preventDefault();c.classList.remove('over');mueve(e.dataTransfer.getData('ref'),c.dataset.e)}});
+ $$('[data-ref].btn').forEach(b=>b.onclick=()=>abre(b.dataset.ref));
+ $$('[data-m]').forEach(b=>b.onclick=()=>{const [cl,eq]=b.dataset.m.split('|');const m=S.mant.find(x=>x.cli===cl&&x.eq===eq);m.prox=new Date(Math.max(Date.now(),new Date(m.prox))+182*864e5).toISOString().slice(0,10);guarda();pinta()});
+}
+function mueve(ref,e){const p=S.pres.find(x=>x.ref===ref);if(!p||p.estado===e)return;p.estado=e;if(e==='Presupuesto enviado'&&!p.enviado)p.enviado=new Date().toISOString();hist(ref,'Pasa a «'+e+'»');guarda();pinta()}
+function abre(ref){const p=S.pres.find(x=>x.ref===ref);const wa='https://wa.me/34'+String(p.telefono).replace(/\D/g,'').slice(-9)+'?text='+encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}, soy de Cohigre Tanks. Te escribo por tu solicitud de ${p.tipo.toLowerCase()} (${p.ref}).`);
+ $('#det').innerHTML=`<button class="btn sec" id="cerrar" style="float:right">Cerrar</button><span class="tag ${p.origen==='Web'?'web':'ej'}">${p.origen==='Web'?'Web':'Ejemplo'}</span><span class="tag">${p.ref}</span><h2>${esc(p.nombre)}</h2><p style="color:var(--gris)">${p.tipo} · ${esc(p.isla)}${p.zona?' · '+esc(p.zona):''}</p>
+ ${Object.entries(p.detalles||{}).map(([k,v])=>`<div class="fila"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
+ <div class="fila"><span>Teléfono</span><b>${esc(p.telefono)}</b></div>${p.cuando?`<div class="fila"><span>Para cuándo</span><b>${esc(p.cuando)}</b></div>`:''}${p.mensaje?`<p>${esc(p.mensaje)}</p>`:''}
+ <label>Estado</label><select id="e">${EST.map(e=>`<option ${e===p.estado?'selected':''}>${e}</option>`).join('')}</select>
+ <label>Importe del presupuesto (€)</label><input id="imp" type="number" value="${+p.importe||''}">
+ <label>Fecha de visita</label><input id="vis" type="date" value="${p.visita||''}">
+ <label>Notas</label><textarea id="not" rows="3">${esc(p.notas||'')}</textarea>
+ <div class="acc"><button class="btn" id="g">Guardar</button><a class="btn ok" href="${wa}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a><a class="btn sec" href="tel:${esc(p.telefono)}" style="text-decoration:none">Llamar</a></div>
+ <div class="hist"><b>Historial</b>${(S.hist[ref]||[]).map(h=>`<div>${esc(h)}</div>`).join('')}<div>${new Date(p.fecha).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})} · Solicitud recibida (${p.origen})</div></div>`;
+ $('#cap').classList.add('on');$('#cerrar').onclick=()=>$('#cap').classList.remove('on');
+ $('#g').onclick=()=>{const e=$('#e').value;if(e!==p.estado){hist(ref,'Pasa a «'+e+'»');if(e==='Presupuesto enviado'&&!p.enviado)p.enviado=new Date().toISOString()}p.estado=e;if(+$('#imp').value!==+p.importe)hist(ref,'Importe: '+eur(+$('#imp').value));p.importe=+$('#imp').value||0;p.visita=$('#vis').value;p.notas=$('#not').value;guarda();pinta();$('#cap').classList.remove('on')}}
+$('#cap').onclick=e=>{if(e.target.id==='cap')$('#cap').classList.remove('on')};
+$$('aside [data-v]').forEach(b=>b.onclick=()=>{$$('aside [data-v]').forEach(x=>x.classList.toggle('on',x===b));$$('.vista').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))});
+window.addEventListener('storage',()=>{sinc();pinta()});
+sinc();pinta();
+</script>
+</body>
+</html>
