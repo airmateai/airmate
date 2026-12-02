@@ -22,12 +22,12 @@ VIEJO = 'https://airmate.es/costanorte/'
 # dirección vieja de WordPress → dirección nueva
 REDIRECCIONES = {
     'surf-camp/': 'surf-camps/', 'reservar-surf-camp/': 'apartamentos/?surfcamp=1#buscar',
-    'clases-de-surf/': '#clases', 'clases-de-sup/': '#clases',
+    
     'reservar-clases-de-surf/': 'costa-norte-reservas.html', 'reservar-clases-de-sup/': 'costa-norte-reservas.html',
     'reservar-clases-stand-up-paddle/': 'costa-norte-reservas.html',
     'alojamientos/': 'apartamentos/', 'historia/': '#historia', 'contacto/': '#visita',
     'surf-shop/': '#tienda', 'alquiler-de-material/': '#tienda', 'surf-team/': '#team', 'surf-team-2/': '#team',
-    'san-vicente-de-la-barquera/': '', 'gracias/': '', 'blog/': '',
+    'gracias/': '', 'blog/': '',
     'webcam-sanvicente-barquera/': 'https://escueladesurfcostanorte.com/webcam-sanvicente-barquera/',
 }
 
