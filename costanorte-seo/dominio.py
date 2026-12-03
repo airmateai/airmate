@@ -99,6 +99,11 @@ for slug, tit in [('aviso-legal', 'Aviso legal'), ('cookies', 'Política de cook
     open(os.path.join(d, 'index.html'), 'w').write(legal(tit, texto_legal(src)))
     paginas.append(DOM + slug + '/')
 
+import estandares
+res = estandares.aplicar(OUT, DOM)
+paginas.append(DOM + 'privacidad/')
+print('estándares:', res)
+
 hoy = datetime.date.today().isoformat()
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{u}</loc><lastmod>{hoy}</lastmod></url>\n' for u in sorted(set(paginas))) + '</urlset>\n')
