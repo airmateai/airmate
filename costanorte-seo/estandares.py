@@ -200,5 +200,14 @@ def aplicar(OUT, DOM):
                 s.head.append(s.new_tag('meta', attrs={'name': 'twitter:card', 'content': 'summary_large_image'}))
             n['og'] += 1
 
+        # cache_busting: versión por contenido en los .css/.js propios, para que nadie vea la versión vieja
+        for tag, at in (('link', 'href'), ('script', 'src')):
+            for el in s.find_all(tag):
+                u = el.get(at, '')
+                if not u or u.startswith(('http', '//')) or not u.split('?')[0].endswith(('.css', '.js')): continue
+                f = os.path.normpath(os.path.join(OUT, os.path.dirname(rel), u.split('?')[0])) if not u.startswith('/') else os.path.join(OUT, u.split('?')[0].lstrip('/'))
+                if os.path.exists(f):
+                    import hashlib
+                    el[at] = u.split('?')[0] + '?v=' + hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]
         open(p, 'w', encoding='utf8').write(str(s))
     return n
