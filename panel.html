@@ -716,13 +716,13 @@ async function doLogin(){
  }
  /* ── Acceso cliente normal ── */
  const email=raw.toLowerCase();
- const {data,error} = await _sb.from('clients').select('*').eq('email',email).eq('password',pass).single();
+ const {data,error} = await _sb.rpc('airmate_login',{p_email:email,p_pass:pass}); /* la contraseña se comprueba en el servidor */
  if(error||!data){ err.textContent='Email o contraseña incorrectos'; err.style.display='block'; return; }
  const {data:cfg} = await _sb.from('bot_configs').select('slug,bot_name,owner_email').eq('client_id',data.id).single();
  BIZ_SLUG = cfg?.slug || data.name?.toLowerCase().replace(/\s+/g,'-') || 'mi-negocio';
  BIZ_NAME = cfg?.bot_name || data.name || 'Mi Negocio';
  _bizOwnerEmail = cfg?.owner_email || email;
- sessionStorage.setItem(SESSION_KEY, JSON.stringify({email,pass,slug:BIZ_SLUG,name:BIZ_NAME,isOwner:false,ownerEmail:_bizOwnerEmail}));
+ sessionStorage.setItem(SESSION_KEY, JSON.stringify({email,slug:BIZ_SLUG,name:BIZ_NAME,isOwner:false,ownerEmail:_bizOwnerEmail}));
  enterApp(data.name||BIZ_NAME);
  } catch(e) {
  err.textContent='Error de conexión. Inténtalo de nuevo.'; err.style.display='block';
@@ -754,11 +754,11 @@ if(saved){ try{ const s=JSON.parse(saved); BIZ_SLUG=s.slug; BIZ_NAME=s.name; IS_
  if(!autoSlug || saved) return;
  const {data:cfg} = await _sb.from('bot_configs').select('slug,bot_name,owner_email,client_id').eq('slug',autoSlug).single();
  if(!cfg) return;
- const {data:client} = await _sb.from('clients').select('*').eq('id',cfg.client_id).single();
- if(!client) return;
- BIZ_SLUG = cfg.slug; BIZ_NAME = cfg.bot_name || client.name; _bizOwnerEmail = cfg.owner_email || '';
- sessionStorage.setItem(SESSION_KEY, JSON.stringify({email:client.email,pass:client.password,slug:BIZ_SLUG,name:BIZ_NAME,isOwner:false,ownerEmail:_bizOwnerEmail}));
- enterApp(client.name || BIZ_NAME);
+ const {data:nombre} = await _sb.rpc('airmate_cliente_nombre',{p_id:String(cfg.client_id)});
+ if(!nombre) return;
+ BIZ_SLUG = cfg.slug; BIZ_NAME = cfg.bot_name || nombre; _bizOwnerEmail = cfg.owner_email || '';
+ sessionStorage.setItem(SESSION_KEY, JSON.stringify({slug:BIZ_SLUG,name:BIZ_NAME,isOwner:false,ownerEmail:_bizOwnerEmail}));
+ enterApp(nombre || BIZ_NAME);
 })();
 
 // ── DATOS ─────────────────────────────────────────────
