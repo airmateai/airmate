@@ -427,7 +427,7 @@ pres = f'''{mg}
 <p class="nota">¿Prefieres hablar? Llama al <a href="tel:{TELI}">{TEL}</a> o escribe por <a href="https://wa.me/{WA}" rel="noopener">WhatsApp</a>.</p>
 </div></section>'''
 escribe(path, head(1, 'Pedir presupuesto de depósito, depuradora o piscina | Cohigre Tanks', 'Pide presupuesto sin compromiso para depósitos, depuradoras, piscinas prefabricadas, equipos contra incendios y mantenimiento en Canarias.', path, [ldm])
-       + pres + foot(1, '<script src="../js/presupuesto.js?v=" + VER + "" defer></script>'))
+       + pres + foot(1, '<script src="../js/presupuesto.js?v=' + VER + '" defer></script>'))
 
 # ---------------------------------------------------------------- obras
 path = 'obras/'; mg, ldm = miga(1, 'Obras', path)
