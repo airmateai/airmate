@@ -12,6 +12,7 @@ DEMO = True
 TEL = '630 10 10 25'; TELI = '+34630101025'; WA = '34630101025'
 MAIL = 'josegregoriocomercial@gmail.com'
 HOY = datetime.date.today().isoformat()
+VER = datetime.datetime.now().strftime("%Y%m%d%H%M")
 e = html.escape
 
 NAV = [('depositos-agua-potable/', 'Depósitos'), ('depuradoras-aguas-residuales/', 'Depuradoras'),
@@ -203,7 +204,7 @@ def head(depth, title, desc, path, extra_ld=None, img='hero.jpg'):
 <link rel="icon" href="{p}img/favicon.png">
 <link rel="preload" href="{p}fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}fuentes/fuentes.css">
-<link rel="stylesheet" href="{p}css/web.css?v={HOY}">
+<link rel="stylesheet" href="{p}css/web.css?v={VER}">
 <script type="application/ld+json">{ldtxt}</script>
 </head>
 <body>
@@ -241,7 +242,7 @@ def foot(depth, js=''):
 <nav class="barra" aria-label="Contacto rápido">
   <a href="tel:{TELI}">Llamar</a><a href="https://wa.me/{WA}" rel="noopener">WhatsApp</a><a href="{p}presupuesto/" class="barra__pres">Presupuesto</a>
 </nav>
-<script src="{p}js/web.js?v={HOY}" defer></script>{js}
+<script src="{p}js/web.js?v={VER}" defer></script>{js}
 </body>
 </html>
 '''
@@ -426,7 +427,7 @@ pres = f'''{mg}
 <p class="nota">¿Prefieres hablar? Llama al <a href="tel:{TELI}">{TEL}</a> o escribe por <a href="https://wa.me/{WA}" rel="noopener">WhatsApp</a>.</p>
 </div></section>'''
 escribe(path, head(1, 'Pedir presupuesto de depósito, depuradora o piscina | Cohigre Tanks', 'Pide presupuesto sin compromiso para depósitos, depuradoras, piscinas prefabricadas, equipos contra incendios y mantenimiento en Canarias.', path, [ldm])
-       + pres + foot(1, '<script src="../js/presupuesto.js?v=' + HOY + '" defer></script>'))
+       + pres + foot(1, '<script src="../js/presupuesto.js?v=" + VER + "" defer></script>'))
 
 # ---------------------------------------------------------------- obras
 path = 'obras/'; mg, ldm = miga(1, 'Obras', path)
