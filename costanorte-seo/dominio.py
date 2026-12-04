@@ -148,5 +148,6 @@ open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding=
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /checkin/\nSitemap: {DOM}sitemap.xml\n')
 open(os.path.join(OUT, 'CNAME'), 'w').write('www.escueladesurfcostanorte.com\n')
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+open(os.path.join(OUT, 'google2478f2a3afcea1ec.html'), 'w').write('google-site-verification: google2478f2a3afcea1ec.html')  # Search Console (airmateai) — NO borrar
 open(os.path.join(OUT, '404.html'), 'w').write(stub(''))  # cualquier URL vieja desconocida → portada
 print(len(set(paginas)), 'páginas en el sitemap ·', len(REDIRECCIONES), 'redirecciones ·', OUT)
