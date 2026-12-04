@@ -57,7 +57,7 @@ PROD = [
        ('¿Hacéis la instalación?', 'Controlamos el equipo desde el diseño hasta el suministro y, si lo necesitas, la instalación y la puesta en marcha.')]),
 
  dict(slug='piscinas-prefabricadas', tipo='Piscina', img='hero.jpg', menu='Piscinas',
-  title='Piscinas prefabricadas de poliéster en Canarias | Instalación · Cohigre Tanks',
+  title='Piscinas prefabricadas de poliéster en Canarias: 24 modelos | Cohigre Tanks',
   desc='Piscinas prefabricadas de poliéster, de liner de PVC y spas acrílicos instalados en Tenerife, La Palma y todo Canarias. Filtración, clorador salino y bomba de calor.',
   h1='Piscinas prefabricadas y spas',
   intro='Piscinas de poliéster que llegan terminadas y se colocan con grúa, para enterrar o en superficie. También piscinas de liner de PVC, de obra y spas, con todo el equipo de filtración.',
@@ -166,6 +166,24 @@ OBRAS = [('d-depuradora.jpg', 'Depuradora SBR en el aeropuerto de Lanzarote', 'E
 PROC_PISC = [('obra-1.jpg','El terreno','Vemos el acceso y marcamos dónde va la piscina.'),('obra-2.jpg','La excavación','Se excava el hueco con la medida del vaso.'),
   ('obra-3.jpg','La grúa','El vaso llega terminado y se coloca con grúa.'),('obra-4.jpg','Colocada y nivelada','Se nivela, se conecta la filtración y se rellena el perímetro.'),
   ('obra-5.jpg','Terminada','Coronación, remates y llenado.'),('obra-6.jpg','A disfrutar','Lista para bañarse.')]
+MODELOS = json.load(open(os.path.join(AQUI, 'modelos_piscinas.json')))
+def modelos_html(p):
+    tipos = [('todas', 'Todas'), ('grande', 'Grandes (7 m o más)'), ('mediana', 'Medianas (5 a 7 m)'), ('pequena', 'Pequeñas (menos de 5 m)'), ('spa', 'Spas y minipiscinas')]
+    chips = ''.join(f'<button type="button" class="chip{" on" if k=="todas" else ""}" data-f="{k}">{n}</button>' for k, n in tipos)
+    def f(v): return f'{v:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+    cards = ''
+    for m in MODELOS:
+        prof = f(m['p1']) if m['p1'] == m['p2'] else f"{f(m['p1'])}–{f(m['p2'])}"
+        med = f"{f(m['la'])} × {f(m['an'])} m · prof. {prof} m"
+        calc = f"{p}calculadoras/?la={m['la']}&an={m['an']}&p1={m['p1']}&p2={m['p2']}#piscina"
+        pres = f"{p}presupuesto/?tipo=Piscina&calc=" + ('Modelo ' + m['n'] + ' (' + med + ')').replace(' ', '%20').replace('×', '%C3%97').replace('·', '%C2%B7').replace('–', '-')
+        cards += (f'<article class="mod" data-t="{m["t"]}"><img src="{p}img/modelos/{m["slug"]}.jpg" alt="Piscina prefabricada modelo {e(m["n"])}, {e(med)}" loading="lazy" width="600" height="420">'
+                  f'<div class="mod__b"><h3>{e(m["n"])}</h3><p>{e(med)}</p><div class="mod__a"><a href="{pres}">Pedir precio</a><a href="{calc}">Volumen</a></div></div></article>')
+    return (f'<section class="sec" id="modelos"><div class="in"><p class="et">Catálogo 2026</p><h2>{len(MODELOS)} modelos de piscina prefabricada</h2>'
+            f'<p class="lead">Fabricadas en poliéster por Poliest Sur según la norma UNE-EN 53955. Color estándar blanco o azul; otros colores, consultar.</p>'
+            f'<div class="chips" role="group" aria-label="Filtrar por tamaño">{chips}</div><span class="desliza">Desliza para ver más →</span><div class="mods">{cards}</div>'
+            f'<p class="nota">Medidas interiores, sin las pestañas (unos 0,15 m más por cada lado). Registro sanitario 39.0003658/SE · ISO 9001:2015. También casetas técnicas para el equipo de filtración.</p></div></section>')
+
 CERTS = ['Declaración de marcado CE', 'Certificados de garantía del fabricante', 'Registros sanitarios nº 39.0004020/MA y nº 39.0003658/SE',
          'UNE ISO 9001:2015 y UNE ISO 14001:2015', 'Ensayos de migración para agua de consumo', 'Certificados visados por el Colegio de Ingenieros',
          'Idoneidad AIMPLAS y CENTA según UNE-EN 12566-3', 'Normas UNE 976, UNE 13121-3, UNE 858 y UNE 1825']
@@ -297,6 +315,7 @@ for x in PROD:
 </div></section>
 <section class="sec"><div class="in"><div class="puntos">{puntos}</div></div></section>
 {f'<section class="sec sec--gris"><div class="in dos"><div><h2>Qué suministramos</h2>{lista}</div><div class="certs"><h3>Certificados</h3><p>Marcado CE, ISO 9001 y 14001, registros sanitarios y ensayos de migración. <a href="{p}empresa/#certificados">Ver todos</a></p></div></div></section>' if lista else ''}
+{modelos_html(p) if x['slug']=='piscinas-prefabricadas' else ''}
 {proceso if x['slug']=='piscinas-prefabricadas' else ''}
 {tabla}
 <section class="sec"><div class="in"><h2>Fotos</h2><span class="desliza">Desliza para ver más →</span><div class="galeria">{gal}</div></div></section>

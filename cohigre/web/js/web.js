@@ -78,3 +78,18 @@
     form.addEventListener('input', go); form.addEventListener('submit', function (ev) { ev.preventDefault(); }); go();
   });
 })();
+// filtro de modelos de piscina + calculadora rellenada desde un modelo
+(function () {
+  var cs = document.querySelectorAll('.chip');
+  cs.forEach(function (c) { c.addEventListener('click', function () {
+    cs.forEach(function (x) { x.classList.toggle('on', x === c); });
+    var f = c.getAttribute('data-f');
+    document.querySelectorAll('.mod').forEach(function (m) { m.hidden = f !== 'todas' && m.getAttribute('data-t') !== f; });
+    var box = document.querySelector('.mods'); if (box) box.scrollLeft = 0;
+  }); });
+  var q = new URLSearchParams(location.search), form = document.querySelector('[data-calc=piscina]');
+  if (form && q.get('la')) {
+    ['la', 'an', 'p1', 'p2'].forEach(function (k) { var i = form.querySelector('[name=' + k + ']'); if (i && q.get(k)) i.value = q.get(k); });
+    form.dispatchEvent(new Event('input'));
+  }
+})();
