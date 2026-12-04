@@ -286,7 +286,7 @@ for x in PROD:
     if x.get('tabla'):
         filas = ''.join(f'<tr><td>{m}</td><td>{v} m³</td><td>{f} m</td><td>{l} m</td><td>{a} m</td><td>{kg:,} kg</td></tr>'.replace(',', '.') for m, v, f, l, a, kg in FLEX)
         tabla = f'<section class="sec"><div class="in"><h2>Modelos y medidas</h2><div class="tabla-scroll"><table class="tabla"><thead><tr><th>Modelo</th><th>Capacidad</th><th>Frontal</th><th>Lateral</th><th>Altura llena</th><th>Peso vacía</th></tr></thead><tbody>{filas}</tbody></table></div><p class="nota">Otras medidas y capacidades, por encargo.</p></div></section>'
-    proceso = '<section class="sec sec--gris"><div class="in"><p class="et">Así se instala</p><h2>De terreno a piscina</h2><div class="proceso">' + ''.join(f'<figure><img src="{p}img/{i}" alt="{e(tt)}" loading="lazy" width="700" height="500"><figcaption><b>{n+1}. {e(tt)}</b><span>{e(dd)}</span></figcaption></figure>' for n,(i,tt,dd) in enumerate(PROC_PISC)) + '</div><p class="nota">Recreación ilustrativa del proceso de instalación.</p></div></section>'
+    proceso = '<section class="sec sec--gris"><div class="in"><p class="et">Así se instala</p><h2>De terreno a piscina</h2><span class="desliza">Desliza para ver más →</span><div class="proceso">' + ''.join(f'<figure><img src="{p}img/{i}" alt="{e(tt)}" loading="lazy" width="700" height="500"><figcaption><b>{n+1}. {e(tt)}</b><span>{e(dd)}</span></figcaption></figure>' for n,(i,tt,dd) in enumerate(PROC_PISC)) + '</div><p class="nota">Recreación ilustrativa del proceso de instalación.</p></div></section>'
     calc = f'<a class="btn btn--linea" href="{p}calculadoras/#{x["calc"]}">{CALC_NOMBRE[x["calc"]]}</a>' if x['calc'] else ''
     cuerpo = f'''{mg}
 <section class="phero"><div class="in phero__in">
@@ -298,7 +298,7 @@ for x in PROD:
 {f'<section class="sec sec--gris"><div class="in dos"><div><h2>Qué suministramos</h2>{lista}</div><div class="certs"><h3>Certificados</h3><p>Marcado CE, ISO 9001 y 14001, registros sanitarios y ensayos de migración. <a href="{p}empresa/#certificados">Ver todos</a></p></div></div></section>' if lista else ''}
 {proceso if x['slug']=='piscinas-prefabricadas' else ''}
 {tabla}
-<section class="sec"><div class="in"><h2>Fotos</h2><div class="galeria">{gal}</div></div></section>
+<section class="sec"><div class="in"><h2>Fotos</h2><span class="desliza">Desliza para ver más →</span><div class="galeria">{gal}</div></div></section>
 {fq}
 {cta(d, x["tipo"])}'''
     escribe(path, head(d, x['title'], x['desc'], path, [ldm, ldserv] + ([ldf] if ldf else []), x['img']) + cuerpo + foot(d))
@@ -327,7 +327,7 @@ inicio = f'''<section class="hero">
   <div><b>UNE-EN 12566-3</b><span>depuradoras certificadas en AIMPLAS y CENTA</span></div>
   <div><b>ISO 9001 · 14001</b><span>marcado CE y registro sanitario</span></div>
 </div></section>
-<section class="sec"><div class="in"><p class="et">Qué hacemos</p><h2>Todo para almacenar y tratar el agua</h2><div class="cats">{tarjetas}</div></div></section>
+<section class="sec"><div class="in"><p class="et">Qué hacemos</p><h2>Todo para almacenar y tratar el agua</h2><span class="desliza">Desliza para ver más →</span><div class="cats">{tarjetas}</div></div></section>
 <section class="sec sec--osc"><div class="in dos">
   <div><p class="et et--claro">Calculadoras</p><h2>Calcula lo que necesitas antes de llamar</h2>
   <p>Capacidad del depósito de agua, habitantes equivalentes de una depuradora, volumen y sal de una piscina, reserva contra incendios y modelo de cisterna flexible. Con el resultado, pides el presupuesto en un clic.</p>
@@ -339,7 +339,7 @@ inicio = f'''<section class="hero">
     <p class="minicalc__r">Necesitas unos <b data-m="r">1,8 m³</b> (1.800 litros)</p>
   </div>
 </div></section>
-<section class="sec"><div class="in"><p class="et">Obras</p><h2>Instalaciones recientes</h2><div class="obras">{obras}</div><p><a class="enlace" href="obras/">Ver todas las obras →</a></p></div></section>
+<section class="sec"><div class="in"><p class="et">Obras</p><h2>Instalaciones recientes</h2><span class="desliza">Desliza para ver más →</span><div class="obras">{obras}</div><p><a class="enlace" href="obras/">Ver todas las obras →</a></p></div></section>
 <section class="sec sec--gris"><div class="in dos">
   <div><p class="et">Cómo trabajamos</p><h2>Del diseño a la instalación, una sola empresa</h2>
   <p>Controlamos el producto desde su diseño y fabricación hasta el suministro y la instalación. Representamos a fábricas e ingenierías punteras, así que te proponemos el equipo adecuado para tu caso, no el que tenemos en el almacén.</p></div>
