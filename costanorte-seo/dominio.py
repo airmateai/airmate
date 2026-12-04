@@ -7,7 +7,7 @@ Qué hace:
   - crea robots.txt, sitemap.xml, CNAME y .nojekyll (GitHub Pages);
   - crea páginas de redirección en las direcciones de la web vieja (WordPress) para no perder lo que ya posiciona;
   - crea /aviso-legal/ y /cookies/ con los textos legales de su web actual (titular EMBARCACION NORTE S.L.).
-La webcam se queda en el servidor actual (escueladesurfcostanorte.com sin www), porque la cámara va por http.
+La webcam vieja (cámara http) está caída: su URL redirige a la portada.
 Uso: python3 dominio.py   (necesita la carpeta scratchpad con old_aviso-legal.html y old_cookies.html, o las copias en legal/)
 """
 import os, re, shutil, html, datetime
@@ -28,7 +28,45 @@ REDIRECCIONES = {
     'alojamientos/': 'apartamentos/', 'historia/': '#historia', 'contacto/': '#visita',
     'surf-shop/': '#tienda', 'alquiler-de-material/': '#tienda', 'surf-team/': '#team', 'surf-team-2/': '#team',
     'gracias/': '', 'blog/': '',
-    'webcam-sanvicente-barquera/': 'https://escueladesurfcostanorte.com/webcam-sanvicente-barquera/',
+    # posts y categorías del WordPress viejo (indexados en www) → web nueva
+    'quieres-ganar-una-tabla-de-surf-up-surfboard/': '',
+    'rip-curl-gromsearch-vuelve-san-vicente/': '',
+    'gran-espectaculo-rip-curl-gromsearch/': '',
+    'unete-al-club-costa-norte/': '#team',
+    'sorteo-gana-un-traje-de-surf-rip-curl-e7/': '',
+    'gana-skate-una-mochila-miller/': '',
+    '5-cosas-no-te-puedes-perder-sanvi/': '',
+    'feliz-navidad/': '',
+    'tom-curren-ataca-nuevo/': '',
+    'ven-surfear-puente-diciembre/': 'surf-camps/',
+    'norrys-surfboards/': '#tienda',
+    'ropa-costa-norte/': '#tienda',
+    'clinic-surfing-aitor-francesena/': '',
+    'gana-una-tabla-de-surf/': '',
+    'oferta-surfcamp/': 'surf-camps/',
+    '10-ideas-regalar-estas-navidades/': '',
+    'black-friday-costa-norte/': '',
+    '5-cosas-visitar-san-vicente-la-barquera/': '',
+    'otono-mola-en-costa-norte/': '',
+    'las-mejores-promesas-del-surf-europeo-competiran-online-rip-curl-gromsearch-2020/': '',
+    'llegan-las-rebajas-costa-norte/': '',
+    'gana-una-tabla-surf-una-camiseta-costa-norte/': '',
+    'rip-curl-e7-disenado-campeones-del-mundo/': '',
+    'protocolo-seguridad-covid19-costa-norte/': '',
+    'abierto-por-desescalada/': '',
+    'podemos-coger-coche-surfear/': '',
+    'training-en-casa-con-mick-fanning/': '',
+    'surfers-para-pasar-la-cuarentena/': '',
+    'recetas-caseras-cocktails-surferos/': '',
+    'tres-surfers-suances-atrapados-el-salvador-coronavirus/': '',
+    'shaka-remedio-del-coronavirus/': '',
+    '10-peliculones-surfing-epicos-ver-online/': '',
+    'concurso-rip-curl-next-tide/': '',
+    'ideas-ultima-hora-regalar-navidad/': '',
+    'blog-surf-costanorte/': '',
+    'ofertas/': 'surf-camps/',
+    'gromsearch/': '',
+    'webcam-sanvicente-barquera/': '',  # cámara caída; antes apuntaba al WP viejo y hacía bucle
 }
 
 def stub(destino):
@@ -110,4 +148,5 @@ open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding=
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /checkin/\nSitemap: {DOM}sitemap.xml\n')
 open(os.path.join(OUT, 'CNAME'), 'w').write('www.escueladesurfcostanorte.com\n')
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+open(os.path.join(OUT, '404.html'), 'w').write(stub(''))  # cualquier URL vieja desconocida → portada
 print(len(set(paginas)), 'páginas en el sitemap ·', len(REDIRECCIONES), 'redirecciones ·', OUT)
