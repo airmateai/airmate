@@ -7,7 +7,7 @@ cambia la organización:
 - Novias y Escaparate con protagonismo propio;
 - letra más grande y con más contraste (mucha clientela adulta).
 uso: python3 build.py  → index.html, estilo.css y servicios/<slug>/index.html"""
-import html, os, shutil
+import html, os, shutil, hashlib
 
 WA = '34648818382'
 TEL = '648 818 382'
@@ -69,6 +69,7 @@ BOB_CITA = '«Cada bob es una obra de precisión. Clásico, asimétrico, francé
 def img(n): return f'img/{n}.jpg'
 def esc(s): return html.escape(s, quote=True)
 
+VER = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'estilo.css'),'rb').read()).hexdigest()[:8]
 HEAD = '''<!DOCTYPE html>
 <html lang="es">
 <head><meta name="robots" content="noindex">
@@ -76,7 +77,7 @@ HEAD = '''<!DOCTYPE html>
 <title>{title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{base}estilo.css">
+<link rel="stylesheet" href="{base}estilo.css?v={ver}">
 </head>
 <body{bodycls}>
 '''
@@ -124,7 +125,7 @@ def card(slug, nombre, fotos, desc, base='', destacado=False):
 </a>'''
 
 def home():
-    out = [HEAD.format(title='Josep Toledano | Peluquería Estudio – Santa Cruz de Tenerife', base='', bodycls=' class="home"'), header('')]
+    out = [HEAD.format(ver=VER, title='Josep Toledano | Peluquería Estudio – Santa Cruz de Tenerife', base='', bodycls=' class="home"'), header('')]
     out.append(f'''<section id="inicio">
   <img src="img/03-0c22c65fd6.png" alt="Josep Toledano · Peluquería Estudio">
 </section>
@@ -233,7 +234,7 @@ def pagina(slug, nombre, fotos, desc, grupo, gnombre, otros):
     cita = f'<p class="cita">{BOB_CITA}</p>' if slug == 'bob' else ''
     thumbs = ''.join(f'<button onclick="document.getElementById(\'principal\').src=this.dataset.src" data-src="{base}{img(f)}"><img src="{base}{img(f)}" alt="" loading="lazy"></button>' for f in fotos) if len(fotos) > 1 else ''
     otros_html = ''.join(f'<a href="{base}servicios/{s}/"><img src="{base}{img(fs[0])}" alt="" loading="lazy"><span>{esc(n)}</span></a>' for s, n, fs, _ in otros)
-    return (HEAD.format(title=f'{nombre} | Josep Toledano – Peluquería en Santa Cruz de Tenerife', base=base, bodycls=' class="svc-page"') + header(base, home=False) + f'''
+    return (HEAD.format(ver=VER, title=f'{nombre} | Josep Toledano – Peluquería en Santa Cruz de Tenerife', base=base, bodycls=' class="svc-page"') + header(base, home=False) + f'''
 <main class="wrap svc">
   <p class="migas"><a href="{base}">Inicio</a> · <a href="{base}#servicios">Servicios</a> · {esc(gnombre)}</p>
   <div class="svc-grid">
