@@ -129,7 +129,6 @@ def home():
   <img src="img/03-0c22c65fd6.png" alt="Josep Toledano · Peluquería Estudio">
 </section>
 <div class="hero-cta">
-  <p class="claim">Peluquería estudio en el corazón de Santa Cruz de Tenerife</p>
   <div class="btns"><a href="{WA_CITA}" target="_blank" rel="noopener" class="btn">Reservar cita</a><a href="#servicios" class="btn-line">Ver servicios</a></div>
   <p class="rating"><span>★★★★★</span> 4,8 en Google · 133 reseñas</p>
 </div>
@@ -161,10 +160,16 @@ def home():
         s = f'<div class="grupo" id="g-{gid}"><h3 class="grupo-t rv">{esc(gn)}</h3><div class="grid grid-{gid}">'
         s += ''.join(card(sl, n, f, d, destacado=(sl == 'bob')) for sl, n, f, d in its) + extra + '</div></div>'
         return s
+    def franja(sl, n, f, d, etiqueta, frase, base=''):
+        return (f'<a class="franja rv" href="servicios/{sl}/"><div class="franja-img"><img src="{img(f[0])}" alt="{esc(n)} · Josep Toledano" loading="lazy"></div>'
+                f'<div class="franja-txt"><p class="label">{etiqueta}</p><h3>{esc(n)}</h3><p>{esc(d)}</p><p class="cita">{frase}</p><span class="ver">Ver servicio →</span></div></a>')
     out.append(grupo('color'))
-    out.append(grupo('corte'))
-    hombre_txt = '<div class="panel rv"><p class="label">Corte masculino</p><p class="frase">«El cabello de un hombre también cuenta su historia.»</p><p>Cortes adaptados al estilo de vida de cada cliente: clásico ejecutivo, moderno texturizado o editorial de pasarela.</p></div>'
-    out.append('<div class="duo">' + grupo('spa') + grupo('hombre', hombre_txt) + '</div>')
+    gn, its = G['corte']; bob = its[0]
+    out.append(f'<div class="grupo" id="g-corte"><h3 class="grupo-t rv">{esc(gn)}</h3>' + franja(*bob, 'Especialidad de la casa', BOB_CITA)
+               + '<div class="grid grid-corte">' + ''.join(card(sl, n, f, d) for sl, n, f, d in its[1:]) + '</div></div>')
+    out.append(grupo('spa'))
+    gn, its = G['hombre']
+    out.append(f'<div class="grupo" id="g-hombre"><h3 class="grupo-t rv">{esc(gn)}</h3>' + franja(*its[0], 'Corte masculino', '«El cabello de un hombre también cuenta su historia.»') + '</div>')
     out.append('</section>')
     n = NOVIAS
     out.append(f'''
@@ -184,7 +189,7 @@ def home():
   </div>
 </section>
 
-<section id="escaparate">
+<section id="escaparate"><div class="wrap esc">
   <div class="esc-img rv"><img src="img/45-2f1f89b48b.jpg" alt="Escaparate de Josep Toledano" loading="lazy"></div>
   <div class="esc-txt rv">
     <p class="label">Identidad visual</p>
@@ -194,13 +199,13 @@ def home():
     <p class="ciudades">Tokio · París · Nueva York</p>
     <p class="nota">Un escaparate que nunca se repite. Pásate por Villalba Hervás, 21 y descubre el de esta temporada.</p>
   </div>
-</section>
+</div></section>
 
-<section id="galeria">
+<section id="galeria"><div class="wrap gal">
   <figure><img src="img/46-0d73abe139.jpg" alt="" loading="lazy"><figcaption><b>Color &amp; estilo</b>La personalidad hecha cabello</figcaption></figure>
   <figure><img src="img/47-e29671a349.jpg" alt="" loading="lazy"><figcaption><b>Textura natural</b>Belleza en su estado más puro</figcaption></figure>
   <figure><img src="img/48-5f7191e549.jpg" alt="" loading="lazy"><figcaption><b>Editorial</b>Arte, moda y actitud</figcaption></figure>
-</section>
+</div></section>
 
 <section id="contacto" class="wrap">
   <div class="cont rv">
@@ -242,13 +247,11 @@ def pagina(slug, nombre, fotos, desc, grupo, gnombre, otros):
       <p class="lead">{esc(desc)}</p>
       {cita}
       <p>{esc(extra)}</p>
-      <div class="pasos">
-        <div><b>1</b><span>Nos escribes por WhatsApp o nos llamas y te damos cita.</span></div>
-        <div><b>2</b><span>En el salón hacemos un diagnóstico personalizado de tu cabello.</span></div>
-        <div><b>3</b><span>{'Prueba de peinado y maquillaje, y el gran día Josep y su equipo están contigo.' if slug == 'novias' else 'Josep y su equipo hacen tu ' + esc(nombre.lower()) + ' a medida.'}</span></div>
+      <div class="reserva">
+        <a class="btn" href="{txt_wa}" target="_blank" rel="noopener">{'Consultar disponibilidad' if slug == 'novias' else 'Reservar cita'}</a>
+        <p>o llámanos al <a href="tel:+34648818382">{TEL}</a></p>
+        <p class="nota">Calle Villalba Hervás, 21 · Santa Cruz de Tenerife<br>Mar–Jue 10:00–18:00 · Vie 10:00–19:00 · Sáb 10:00–14:00</p>
       </div>
-      <div class="btns"><a class="btn" href="{txt_wa}" target="_blank" rel="noopener">{'Consultar disponibilidad' if slug == 'novias' else 'Reservar ' + esc(nombre)}</a><a class="btn-line" href="tel:+34648818382">Llamar al {TEL}</a></div>
-      <p class="nota">Calle Villalba Hervás, 21 · Santa Cruz de Tenerife · Mar–Vie 10:00–18:00 (vie hasta las 19:00) · Sáb 10:00–14:00</p>
     </div>
   </div>
   <div class="otros"><h2>{'Otros <em>servicios</em>' if slug == 'novias' else 'Otros servicios de <em>' + esc(gnombre.lower()) + '</em>'}</h2><div class="otros-grid">{otros_html}</div>
