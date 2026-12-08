@@ -154,6 +154,7 @@ open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisa
 open(os.path.join(OUT, 'CNAME'), 'w').write('www.escueladesurfcostanorte.com\n')
 INDEXNOW = 'fdeb7df69b8609b0ba7a08ee2846b766'  # clave IndexNow (Bing, ChatGPT): avisar con indexnow.py
 open(os.path.join(OUT, INDEXNOW + '.txt'), 'w').write(INDEXNOW)
+shutil.copy(os.path.join(AQUI, 'llms.txt'), os.path.join(OUT, 'llms.txt'))  # resumen para IAs (ChatGPT, Gemini, Perplexity)
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
 open(os.path.join(OUT, 'google2478f2a3afcea1ec.html'), 'w').write('google-site-verification: google2478f2a3afcea1ec.html')  # Search Console (airmateai) — NO borrar
 open(os.path.join(OUT, '404.html'), 'w').write(stub(''))  # cualquier URL vieja desconocida → portada
