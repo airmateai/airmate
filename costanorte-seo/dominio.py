@@ -67,6 +67,11 @@ REDIRECCIONES = {
     'ofertas/': 'surf-camps/',
     'gromsearch/': '',
     'webcam-sanvicente-barquera/': '',  # cámara caída; antes apuntaba al WP viejo y hacía bucle
+    # 7-dic: 404 que salían en Search Console
+    'clases-sup-santander/': 'clases-de-sup/',
+    'clases-sup/': 'clases-de-sup/',
+    'surfcamp-san-vicente-de-la-barquera/': 'surf-camps/',
+    'surfbar/': '',
 }
 
 def stub(destino):
