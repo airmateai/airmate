@@ -143,7 +143,7 @@
         sec.hidden = false; abre(t0);
         var c = Math.min(+q.get('cant') || 1, t0.libres); $('#r-cant').value = c; $('#r-cant').dispatchEvent(new Event('change'));
         if (q.get('hues')) { $('#r-ad').value = Math.min(+q.get('hues'), t0.capacidad * c); $('#r-ad').dispatchEvent(new Event('change')); }
-        if (q.get('promo')) { $('#r-promo').value = q.get('promo'); $('#r-promo-btn').click(); }
+        // 9-dic (Lorena): sin códigos de descuento en la reserva de solo apartamento
         return;
       }
     }
