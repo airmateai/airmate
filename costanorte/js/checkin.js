@@ -19,7 +19,16 @@
     ['direccion', 'Dirección', 'text', 'street-address'], ['localidad', 'Localidad y código postal', 'text', ''], ['pais', 'País de residencia', 'text', 'country-name'],
     ['telefono', 'Teléfono', 'tel', 'tel'], ['email', 'Email', 'email', 'email']
   ];
-  var OPC = { tipo_doc: ['DNI', 'NIE', 'Pasaporte', 'Otro'], sexo: ['Mujer', 'Hombre', 'Otro'] };
+  // Menores: Interior pide el parentesco con el titular; el documento solo si lo tienen
+  var CAMPOS_MENOR = [
+    ['nombre', 'Nombre', 'text', ''], ['apellido1', 'Primer apellido', 'text', ''], ['apellido2', 'Segundo apellido', 'text', ''],
+    ['nacimiento', 'Fecha de nacimiento', 'date', ''], ['nacionalidad', 'Nacionalidad', 'text', ''], ['sexo', 'Sexo', 'select', ''],
+    ['parentesco', 'Parentesco con el titular', 'select', ''],
+    ['tipo_doc', 'Documento', 'select', ''], ['num_doc', 'Número de documento (si tiene)', 'text', '']
+  ];
+  var OPC = { tipo_doc: ['DNI', 'NIE', 'Pasaporte', 'Otro'], sexo: ['Mujer', 'Hombre', 'Otro'],
+    parentesco: ['Hijo/a', 'Nieto/a', 'Sobrino/a', 'Hermano/a', 'Tutelado/a', 'Otro'] };
+  var OPCIONAL = { apellido2: 1, soporte: 1 };
   $('#f-buscar').addEventListener('submit', function (e) {
     e.preventDefault();
     var av = $('#ci-aviso'); av.classList.remove('aviso--err'); av.textContent = T('Buscando…');
@@ -30,14 +39,17 @@
       $('#ci-resumen').innerHTML = '';
       [[T(r.alojamiento), r.codigo], [T('Llegada'), f(r.entrada)], [T('Salida'), f(r.salida)]].forEach(function (x) { var li = document.createElement('li'); li.innerHTML = '<span></span><span></span>'; li.children[0].textContent = x[0]; li.children[1].textContent = x[1]; $('#ci-resumen').appendChild(li); });
       var lista = $('#ci-lista'); lista.innerHTML = '';
-      for (var i = 0; i < r.adultos; i++) {
+      var nAd = r.adultos || 1, nTot = nAd + (r.ninos || 0);
+      for (var i = 0; i < nTot; i++) {
+        var menor = i >= nAd;
         var fs = document.createElement('fieldset'); fs.className = 'huesped'; fs.style.border = '0'; fs.style.margin = '0';
-        fs.innerHTML = '<h3>' + (i === 0 ? T('Titular de la reserva') : F('Huésped {n}', { n: i + 1 })) + '</h3>';
-        CAMPOS.forEach(function (c) {
+        fs.innerHTML = '<h3>' + (i === 0 ? T('Titular de la reserva') : menor ? F('Menor {n}', { n: i - nAd + 1 }) : F('Huésped {n}', { n: i + 1 })) + '</h3>';
+        if (menor) fs.dataset.menor = '1';
+        (menor ? CAMPOS_MENOR : CAMPOS).forEach(function (c) {
           if (i > 0 && (c[0] === 'telefono' || c[0] === 'email')) return;
           var id = 'h' + i + '-' + c[0], div = document.createElement('div'); div.className = 'campo';
           var el = c[2] === 'select' ? '<select id="' + id + '" name="' + c[0] + '">' + OPC[c[0]].map(function (o) { return '<option value="' + o + '">' + T(o) + '</option>'; }).join('') + '</select>'
-            : '<input id="' + id + '" name="' + c[0] + '" type="' + c[2] + '" placeholder=" "' + (c[3] ? ' autocomplete="' + c[3] + '"' : '') + (c[0] === 'apellido2' || c[0] === 'soporte' ? '' : ' required') + '>';
+            : '<input id="' + id + '" name="' + c[0] + '" type="' + c[2] + '" placeholder=" "' + (c[3] ? ' autocomplete="' + c[3] + '"' : '') + (OPCIONAL[c[0]] || (menor && c[0] === 'num_doc') ? '' : ' required') + '>';
           div.innerHTML = '<label for="' + id + '">' + T(c[1]) + '</label>' + el; fs.appendChild(div);
         });
         lista.appendChild(fs);
@@ -49,7 +61,7 @@
     e.preventDefault();
     var av = $('#ci-aviso2'), falta = false, datos = [];
     document.querySelectorAll('#ci-lista fieldset').forEach(function (fs) {
-      var h = {}; fs.querySelectorAll('input,select').forEach(function (el) { h[el.name] = el.value.trim(); if (el.required && !h[el.name]) { falta = true; el.setAttribute('aria-invalid', 'true'); } else el.removeAttribute('aria-invalid'); });
+      var h = fs.dataset.menor ? { menor: true } : {}; fs.querySelectorAll('input,select').forEach(function (el) { h[el.name] = el.value.trim(); if (el.required && !h[el.name]) { falta = true; el.setAttribute('aria-invalid', 'true'); } else el.removeAttribute('aria-invalid'); });
       datos.push(h);
     });
     if (falta) { av.textContent = T('Faltan datos obligatorios.'); av.classList.add('aviso--err'); return; }

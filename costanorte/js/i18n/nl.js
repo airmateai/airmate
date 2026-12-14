@@ -133,5 +133,13 @@ window.CN_I18N = {
 "Sexo": "Geslacht",
 "Dirección": "Adres",
 "Localidad y código postal": "Woonplaats en postcode",
-"País de residencia": "Land van verblijf"
+"País de residencia": "Land van verblijf",
+"Menor {n}": "Kind {n}",
+"Parentesco con el titular": "Relatie tot hoofdboeker",
+"Número de documento (si tiene)": "Documentnummer (indien aanwezig)",
+"Hijo/a": "Zoon/dochter",
+"Nieto/a": "Kleinkind",
+"Sobrino/a": "Neef/nicht",
+"Hermano/a": "Broer/zus",
+"Tutelado/a": "Pupil (voogdij)"
 };

@@ -133,5 +133,13 @@ window.CN_I18N = {
 "Sexo": "Geschlecht",
 "Dirección": "Adresse",
 "Localidad y código postal": "Ort und Postleitzahl",
-"País de residencia": "Land des Wohnsitzes"
+"País de residencia": "Land des Wohnsitzes",
+"Menor {n}": "Kind {n}",
+"Parentesco con el titular": "Verwandtschaft zum Hauptgast",
+"Número de documento (si tiene)": "Ausweisnummer (falls vorhanden)",
+"Hijo/a": "Sohn/Tochter",
+"Nieto/a": "Enkelkind",
+"Sobrino/a": "Neffe/Nichte",
+"Hermano/a": "Bruder/Schwester",
+"Tutelado/a": "Mündel"
 };

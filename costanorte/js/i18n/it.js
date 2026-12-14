@@ -133,5 +133,13 @@ window.CN_I18N = {
 "Sexo": "Sesso",
 "Dirección": "Indirizzo",
 "Localidad y código postal": "Località e CAP",
-"País de residencia": "Paese di residenza"
+"País de residencia": "Paese di residenza",
+"Menor {n}": "Minore {n}",
+"Parentesco con el titular": "Parentela con l'intestatario",
+"Número de documento (si tiene)": "Numero di documento (se presente)",
+"Hijo/a": "Figlio/a",
+"Nieto/a": "Nipote (dei nonni)",
+"Sobrino/a": "Nipote (degli zii)",
+"Hermano/a": "Fratello/sorella",
+"Tutelado/a": "Sotto tutela"
 };

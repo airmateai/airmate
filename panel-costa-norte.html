@@ -5985,13 +5985,13 @@ function apVer(id){
       ${r.notas?'<i>'+esc(r.notas)+'</i><br>':''}
       Check-in online: ${r.checkin_at?'<b style="color:var(--leaf)">hecho</b> ('+ci.length+' huéspedes)':'pendiente'}
     </div>
-    ${ci.length?`<details style="margin-top:10px;font-size:12px;"><summary style="cursor:pointer;font-weight:600;">Datos de los huéspedes</summary>${ci.map((h,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--border2);">${i+1}. ${esc(h.nombre)} ${esc(h.apellido1)} ${esc(h.apellido2||'')} · ${esc(h.tipo_doc)} ${esc(h.num_doc)} ${h.soporte?'(sop. '+esc(h.soporte)+')':''} · nac. ${apF(h.nacimiento)} · ${esc(h.nacionalidad)} · ${esc(h.sexo)}<br>${esc(h.direccion)}, ${esc(h.localidad)}, ${esc(h.pais)}${h.telefono?' · '+esc(h.telefono):''}${h.email?' · '+esc(h.email):''}</div>`).join('')}</details>`:''}
+    ${ci.length?`<details style="margin-top:10px;font-size:12px;"><summary style="cursor:pointer;font-weight:600;">Datos de los huéspedes</summary>${ci.map((h,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--border2);"><span title="${h.ses_at?'Enviado a Interior':'Sin enviar a Interior'}" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${h.ses_at?'#2e9d5b':'#d0453a'};margin-right:6px;"></span>${i+1}. ${esc(h.nombre)} ${esc(h.apellido1)} ${esc(h.apellido2||'')}${h.menor?' · <b>menor</b> ('+esc(h.parentesco||'')+')':''} · ${h.num_doc?esc(h.tipo_doc)+' '+esc(h.num_doc):'sin documento'} ${h.soporte?'(sop. '+esc(h.soporte)+')':''} · nac. ${apF(h.nacimiento)} · ${esc(h.nacionalidad)} · ${esc(h.sexo)}${h.menor?'':`<br>${esc(h.direccion)}, ${esc(h.localidad)}, ${esc(h.pais)}`}${h.telefono?' · '+esc(h.telefono):''}${h.email?' · '+esc(h.email):''}</div>`).join('')}</details>`:''}
     ${fRow(fLbl('Estado')+apSel('apv-estado',r.estado,[['pendiente','Pendiente'],['confirmada','Confirmada'],['bloqueo','Bloqueo'],['cancelada','Cancelada']]), fLbl('Pagado (€)')+fInp('apv-pag',r.pagado,'number'))}
     ${fLbl('Apartamento')}${apSel('apv-ud',r.unidad_id,AP.uds.filter(u=>u.tipo_id===r.tipo_id).map(x=>[x.id,x.nombre]))}
     ${fLbl('Notas')}${fTxt('apv-not',r.notas||'','2','')}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
       ${r.telefono?`<a class="btn btn-ghost" target="_blank" rel="noopener" href="${apWa(r)}">WhatsApp al huésped</a>`:''}
-      ${r.estado!=='bloqueo'?`<button class="btn btn-ghost" onclick="navigator.clipboard.writeText('${location.origin}/costanorte/checkin/?c=${r.codigo}').then(()=>toast('Enlace de check-in copiado'))">Copiar enlace de check-in</button>`:''}
+      ${r.estado!=='bloqueo'?`<button class="btn btn-ghost" onclick="navigator.clipboard.writeText('https://www.escueladesurfcostanorte.com/checkin/?c=${r.codigo}').then(()=>toast('Enlace de check-in copiado'))">Copiar enlace de check-in</button>`:''}
     </div>
     ${fActions('Guardar',`apGuardar('${r.id}')`,`apBorrar('${r.id}')`)}
   `);
@@ -6052,7 +6052,7 @@ async function apSincronizar(silencio){
 }
 function apWa(r){
   const tel=String(r.telefono||'').replace(/\D/g,''); const num=tel.length===9?'34'+tel:tel;
-  const t=`Hola ${r.nombre?r.nombre.split(' ')[0]:''}, soy de Costa Norte. Tu reserva ${r.codigo} del ${apF(r.entrada)} al ${apF(r.salida)} en ${apTipo(r.tipo_id).nombre} (${apEur(r.total)}) ${r.estado==='confirmada'?'está confirmada':'está recibida'}. Antes de venir, haz el check-in online aquí: ${location.origin}/costanorte/checkin/?c=${r.codigo}`;
+  const t=`Hola ${r.nombre?r.nombre.split(' ')[0]:''}, soy de Costa Norte. Tu reserva ${r.codigo} del ${apF(r.entrada)} al ${apF(r.salida)} en ${apTipo(r.tipo_id).nombre} (${apEur(r.total)}) ${r.estado==='confirmada'?'está confirmada':'está recibida'}. Antes de venir, haz el check-in online aquí: https://www.escueladesurfcostanorte.com/checkin/?c=${r.codigo}`;
   return 'https://wa.me/'+num+'?text='+encodeURIComponent(t);
 }
 async function apGuardar(id){
@@ -6180,8 +6180,8 @@ async function apGuardarTarifa(){
 }
 async function apBorrarTarifa(id){const {error}=await SB.from('cn_apt_tarifas').delete().eq('id',id);if(error){toast(error.message);return;}apTarifas();}
 function apExportar(){
-  const filas=[['codigo','apartamento','entrada','salida','nombre','apellido1','apellido2','tipo_doc','num_doc','soporte','nacimiento','nacionalidad','sexo','direccion','localidad','pais','telefono','email']];
-  AP.res.filter(r=>Array.isArray(r.checkin)).forEach(r=>r.checkin.forEach(h=>filas.push([r.codigo,apUd(r.unidad_id).nombre,r.entrada,r.salida,h.nombre,h.apellido1,h.apellido2,h.tipo_doc,h.num_doc,h.soporte,h.nacimiento,h.nacionalidad,h.sexo,h.direccion,h.localidad,h.pais,h.telefono,h.email])));
+  const filas=[['codigo','apartamento','entrada','salida','nombre','apellido1','apellido2','tipo_doc','num_doc','soporte','nacimiento','nacionalidad','sexo','direccion','localidad','pais','telefono','email','menor','parentesco']];
+  AP.res.filter(r=>Array.isArray(r.checkin)).forEach(r=>r.checkin.forEach(h=>filas.push([r.codigo,apUd(r.unidad_id).nombre,r.entrada,r.salida,h.nombre,h.apellido1,h.apellido2,h.tipo_doc,h.num_doc,h.soporte,h.nacimiento,h.nacionalidad,h.sexo,h.direccion,h.localidad,h.pais,h.telefono,h.email,h.menor?'sí':'',h.parentesco||''])));
   if(filas.length<2){toast('Todavía no hay check-ins');return;}
   const csv=filas.map(f=>f.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='checkins-costa-norte.csv';a.click();

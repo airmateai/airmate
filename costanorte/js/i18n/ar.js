@@ -133,5 +133,13 @@ window.CN_I18N = {
 "Sexo": "الجنس",
 "Dirección": "العنوان",
 "Localidad y código postal": "المدينة والرمز البريدي",
-"País de residencia": "بلد الإقامة"
+"País de residencia": "بلد الإقامة",
+"Menor {n}": "قاصر {n}",
+"Parentesco con el titular": "صلة القرابة بصاحب الحجز",
+"Número de documento (si tiene)": "رقم الوثيقة (إن وجد)",
+"Hijo/a": "ابن/ابنة",
+"Nieto/a": "حفيد/حفيدة",
+"Sobrino/a": "ابن/ابنة الأخ أو الأخت",
+"Hermano/a": "أخ/أخت",
+"Tutelado/a": "تحت الوصاية"
 };
