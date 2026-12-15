@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenerife Luxury Rentals · Gestión</title>
+<link rel="icon" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ink:#0d0b09;--ink2:#2e241a;--paper:#fffdf8;--cream:#f8f3ea;--cream2:#f3ecdf;--hair:#e4d9c5;--hair2:#efe7d9;
+  --gold:#a38d5d;--gold-soft:#e3cc98;--muted:#8a7d68;--text:#1d1a16;--text2:#5a5146;
+  --ok:#5b7a52;--warn:#a87f32;--alert:#a5483a;--info:#3e5568;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:Manrope,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+h1,h2,h3,.cifras b,.kv b,.liq .neto,.mov .hora,.codigo,.doc .total,.portada h2{font-variant-numeric:lining-nums}
+body{font-family:var(--sans);font-size:15px;color:var(--text);background:var(--cream);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.app{display:grid;grid-template-columns:248px 1fr;height:100vh}
+
+/* Menú lateral */
+nav.lado{background:var(--ink);color:#f3ead8;display:flex;flex-direction:column;padding:26px 0 18px}
+.logo{padding:0 24px 30px}
+.logo img{width:100%;display:block}
+.menu a{display:flex;align-items:center;gap:12px;padding:12px 24px;color:#cbbda4;text-decoration:none;font-size:15px;font-weight:500;cursor:pointer;border-left:2px solid transparent}
+.menu a:hover{color:#f3ead8;background:#17130f}
+.menu a.on{color:#f3ead8;border-left-color:var(--gold-soft);background:#1a1511}
+.menu a .n{margin-left:auto;font-size:12px;color:var(--gold-soft);font-weight:600}
+.menu .sep{height:1px;background:#2a231c;margin:12px 24px}
+.lado .pie{margin-top:auto;padding:18px 24px 0;border-top:1px solid #2a231c;font-size:12px;color:#8a7d68;line-height:1.6}
+.lado .pie b{color:#e2d8c6;font-weight:600;display:block;font-size:13px}
+
+/* Zona principal */
+main{overflow:auto;position:relative}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:34px 44px 22px;border-bottom:1px solid var(--hair);background:var(--paper);position:sticky;top:0;z-index:5}
+.cab h1{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1;letter-spacing:.2px}
+.cab .fecha{color:var(--muted);font-size:14px;margin-top:8px}
+.cab .acc{display:flex;gap:10px;align-items:center}
+.cuerpo{padding:30px 44px 60px;max-width:1500px}
+.btn{font:600 14px var(--sans);height:44px;padding:0 20px;border:1px solid var(--ink);background:var(--ink);color:#f3ead8;cursor:pointer;letter-spacing:.2px}
+.btn:hover{background:var(--ink2)}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn.sec:hover{background:var(--cream2)}
+.btn.peq{height:36px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.flechas{display:flex;border:1px solid var(--hair)}
+.flechas button{width:42px;height:42px;border:0;background:var(--paper);font-size:20px;cursor:pointer;color:var(--text)}
+.flechas button+button{border-left:1px solid var(--hair)}
+.flechas span{display:flex;align-items:center;padding:0 16px;font-weight:600;border-left:1px solid var(--hair);background:var(--paper);min-width:190px;justify-content:center}
+
+h2.sec{font-family:var(--serif);font-weight:500;font-size:28px;margin:0 0 14px}
+h2.sec small{font-family:var(--sans);font-size:14px;color:var(--muted);font-weight:500;margin-left:10px}
+.bloque{margin-bottom:42px}
+.nota{color:var(--muted);font-size:13px;line-height:1.55}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.est{font-weight:600;font-size:14px}
+
+/* Portada de Hoy */
+.portada{position:relative;height:250px;background:#222 center/cover;margin:-30px -44px 34px;display:flex;align-items:flex-end;padding:30px 44px}
+.portada::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0b09d9 0%,#0d0b0980 45%,#0d0b0920 100%)}
+.portada>*{position:relative}
+.portada h2{font-family:var(--serif);font-weight:500;font-size:44px;color:#f3ead8;line-height:1.05}
+.portada p{color:#e2d8c6;font-size:16px;margin-top:8px;max-width:620px;line-height:1.5}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hair);background:var(--paper);margin-bottom:42px}
+.cifras div{padding:22px 24px}
+.cifras div+div{border-left:1px solid var(--hair)}
+.cifras b{display:block;font-family:var(--serif);font-weight:500;font-size:44px;line-height:1}
+.cifras span{color:var(--text2);font-size:14px;display:block;margin-top:8px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+
+/* Tarjeta de casa con foto */
+.mov{display:grid;grid-template-columns:150px 1fr auto;gap:20px;background:var(--paper);border:1px solid var(--hair);margin-bottom:12px;align-items:stretch}
+.mov img{width:150px;height:100%;min-height:118px;object-fit:cover;display:block}
+.mov .t{padding:16px 0}
+.mov h3{font-family:var(--serif);font-weight:500;font-size:25px;line-height:1.1}
+.mov .q{font-size:15px;margin-top:4px}
+.mov .d{color:var(--text2);font-size:14px;margin-top:6px;line-height:1.5}
+.mov .der{padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px;text-align:right}
+.mov .hora{font-family:var(--serif);font-size:30px;line-height:1}
+.mov .hora small{display:block;font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:4px}
+.vacio{background:var(--paper);border:1px dashed var(--hair);padding:22px;color:var(--muted);font-size:15px}
+
+/* Preparación de casas: pasos */
+.prep{background:var(--paper);border:1px solid var(--hair);display:grid;grid-template-columns:110px 1fr 300px;margin-bottom:12px}
+.prep img{width:110px;height:100%;object-fit:cover}
+.prep .t{padding:16px 20px}
+.prep h3{font-family:var(--serif);font-weight:500;font-size:24px}
+.prep .d{color:var(--text2);font-size:14px;margin-top:3px}
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px}
+.pasos div{font-size:12px;color:var(--muted)}
+.pasos i{display:block;height:4px;background:var(--hair2);margin-bottom:6px}
+.pasos .ok i{background:var(--ink)}
+.pasos .ok{color:var(--text)}
+.pasos .ya i{background:var(--gold)}
+.pasos .ya{color:var(--text);font-weight:600}
+.prep .der{border-left:1px solid var(--hair2);padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.prep .der .btn{width:100%;height:50px;font-size:15px}
+.prep .listo{color:var(--ok);font-weight:600;font-size:15px}
+
+/* Avisos */
+.aviso{display:grid;grid-template-columns:4px 1fr auto;gap:16px;background:var(--paper);border:1px solid var(--hair);margin-bottom:10px;align-items:center}
+.aviso>i{align-self:stretch}
+.aviso .t{padding:14px 0;font-size:15px;line-height:1.45}
+.aviso .t small{display:block;color:var(--muted);font-size:13px}
+.aviso .btn{margin-right:16px}
+
+/* Calendario */
+.cal{background:var(--paper);border:1px solid var(--hair);overflow:hidden}
+.cal .fila{display:grid;grid-template-columns:230px 1fr;border-bottom:1px solid var(--hair2)}
+.cal .fila:last-child{border-bottom:0}
+.cal .casa{display:flex;gap:12px;align-items:center;padding:10px 14px;border-right:1px solid var(--hair)}
+.cal .casa img{width:54px;height:40px;object-fit:cover}
+.cal .casa b{font-weight:600;font-size:14px;display:block}
+.cal .casa small{color:var(--muted);font-size:12px}
+.cal .dias{display:grid;position:relative}
+.cal .dia{border-left:1px solid var(--hair2);min-height:62px;cursor:pointer}
+.cal .dia:hover{background:#faf6ee}
+.cal .dia.no{background:repeating-linear-gradient(135deg,transparent 0 5px,#efe7d9 5px 6px);cursor:default}
+.cal .dia.fin{background-color:#fcfaf5}
+.cal .cabd .dia{min-height:0;padding:8px 0 6px;text-align:center;cursor:default;font-size:12px;color:var(--muted)}
+.cal .cabd .dia b{display:block;font-size:15px;color:var(--text);font-weight:600}
+.cal .cabd .dia.hoy b{color:var(--gold)}
+.cal .lhoy{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);pointer-events:none;opacity:.6}
+.cal .res{position:absolute;top:11px;height:40px;background:var(--ink);color:#f3ead8;font-size:13px;padding:4px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;line-height:1.3;border-radius:2px}
+.cal .res small{display:block;font-size:11px;color:#cbbda4}
+.cal .res.c-airbnb{background:#5c4d3b}
+.cal .res.c-whatsapp{background:#3e5568}
+.cal .res.nueva{background:var(--gold)}
+.cal .res:hover{filter:brightness(1.2)}
+.leyenda{display:flex;gap:22px;margin-top:14px;font-size:13px;color:var(--text2);flex-wrap:wrap}
+.leyenda i{display:inline-block;width:14px;height:10px;margin-right:7px;vertical-align:-1px}
+
+/* Casas */
+.casas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.casa-t{background:var(--paper);border:1px solid var(--hair);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.casa-t:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(13,11,9,.45)}
+.casa-t .foto{height:220px;background:center/cover;position:relative}
+.casa-t .foto span{position:absolute;left:14px;bottom:12px;background:var(--paper);font-size:13px;font-weight:600;padding:5px 10px}
+.casa-t .t{padding:18px 20px 20px}
+.casa-t h3{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.1}
+.casa-t .z{color:var(--muted);font-size:14px;margin-top:2px}
+.casa-t .datos{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--text2)}
+.casa-t .datos b{color:var(--text)}
+.casa-t .prox{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair2);font-size:14px;color:var(--text2)}
+.ficha-h{height:360px;background:center/cover;margin:-30px -44px 30px;position:relative;display:flex;align-items:flex-end;padding:30px 44px}
+.ficha-h::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d0b09cc 0%,#0d0b0930 55%,transparent 100%)}
+.ficha-h>*{position:relative;color:#f3ead8}
+.ficha-h h2{font-family:var(--serif);font-weight:500;font-size:52px;line-height:1}
+.ficha-h p{color:#e2d8c6;margin-top:8px;font-size:16px}
+.volver{font:600 14px var(--sans);background:none;border:0;cursor:pointer;color:var(--text2);margin-bottom:18px}
+.volver:hover{color:var(--ink)}
+.tabla{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--hair)}
+.tabla th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--hair);background:#fcf9f3}
+.tabla td{padding:14px 16px;border-bottom:1px solid var(--hair2);font-size:15px;vertical-align:middle}
+.tabla tr:last-child td{border-bottom:0}
+.tabla td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tabla td.num,.tabla .est{white-space:nowrap}
+.tabla td:last-child .btn{margin:3px 0 3px 6px}
+.tabla td:has(>.btn){white-space:nowrap}
+.tabla td small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tabla tr.clic{cursor:pointer}
+.tabla tr.clic:hover td{background:#fcf8f1}
+.mini{display:flex;align-items:center;gap:12px}
+.mini img{width:58px;height:42px;object-fit:cover}
+.caja{background:var(--paper);border:1px solid var(--hair);padding:22px 24px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--paper);border:1px solid var(--hair);margin-bottom:30px}
+.kv div{padding:18px 22px}
+.kv div+div{border-left:1px solid var(--hair)}
+.kv b{display:block;font-family:var(--serif);font-weight:500;font-size:32px;line-height:1}
+.kv span{font-size:13px;color:var(--text2);display:block;margin-top:6px}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair2);font-size:15px}
+.lin:last-child{border-bottom:0}
+.lin span:last-child{text-align:right}
+.codigo{font-family:var(--serif);font-size:26px;letter-spacing:3px}
+
+/* Huéspedes: mensajes automáticos */
+.msgs{display:flex;gap:6px;flex-wrap:wrap}
+.msgs span{font-size:12px;padding:4px 8px;border:1px solid var(--hair);color:var(--muted);white-space:nowrap}
+.msgs span.si{border-color:#c9d6c4;color:var(--ok);background:#f5f8f3}
+
+/* Propietarios */
+.liq{display:grid;grid-template-columns:220px 1fr 260px;background:var(--paper);border:1px solid var(--hair);margin-bottom:16px}
+.liq .foto{background:center/cover;min-height:170px}
+.liq .t{padding:20px 24px}
+.liq h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.1}
+.liq .prop{color:var(--muted);font-size:14px;margin-top:2px}
+.barra{display:flex;height:10px;margin:16px 0 10px;background:var(--hair2)}
+.barra i{display:block;height:10px}
+.desg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--text2)}
+.desg i{display:inline-block;width:9px;height:9px;margin-right:6px}
+.liq .der{border-left:1px solid var(--hair2);padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.liq .neto{font-family:var(--serif);font-size:38px;line-height:1}
+.liq .neto small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:6px}
+.liq .env{color:var(--ok);font-weight:600;font-size:14px}
+
+/* Panel lateral y documento */
+.velo{position:fixed;inset:0;background:#0d0b0966;z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.velo.on{opacity:1;pointer-events:auto}
+.cajon{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100%;background:var(--paper);z-index:41;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1);overflow:auto;box-shadow:-20px 0 50px -30px rgba(0,0,0,.5)}
+.cajon.on{transform:none}
+.cajon .foto{height:200px;background:center/cover}
+.cajon .t{padding:24px 28px 40px}
+.cajon h2{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.05}
+.cajon .cerrar{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;background:var(--paper);font-size:22px;cursor:pointer}
+.cajon label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-top:14px}
+.cajon input,.cajon select,.cajon textarea{display:block;width:100%;margin-top:6px;font:15px var(--sans);padding:11px 12px;border:1px solid var(--hair);background:#fff;color:var(--text)}
+.cajon .dos2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cajon .btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.paso-m{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair2);font-size:14px;align-items:start}
+.paso-m i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--hair);margin-top:4px}
+.paso-m.si i{background:var(--ok);border-color:var(--ok)}
+.paso-m small{display:block;color:var(--muted);font-size:13px}
+.doc{background:#fff;max-width:760px;margin:0 auto;padding:54px 60px;border:1px solid var(--hair);box-shadow:0 30px 60px -40px rgba(0,0,0,.5)}
+.doc .dlogo{background:var(--ink);padding:16px 20px;display:inline-block;margin-bottom:34px}
+.doc .dlogo img{height:30px;display:block}
+.doc h2{font-family:var(--serif);font-weight:500;font-size:34px}
+.doc .total{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:10px;padding-top:14px;font-family:var(--serif);font-size:28px}
+.modal{position:fixed;inset:0;z-index:45;overflow:auto;padding:40px 20px;display:none}
+.modal.on{display:block}
+
+.aviso-t{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--ink);color:#f3ead8;padding:14px 22px;font-size:15px;z-index:60;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw}
+.aviso-t.on{opacity:1;transform:translate(-50%,0)}
+iframe.tresd{width:100%;height:100vh;border:0;display:block;background:#e9ecec}
+main.full{overflow:hidden}
+.filtros{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filtros button{font:600 14px var(--sans);height:40px;padding:0 16px;border:1px solid var(--hair);background:var(--paper);cursor:pointer;color:var(--text)}
+.filtros button.on{background:var(--ink);color:#f3ead8;border-color:var(--ink)}
+.demo{position:fixed;right:16px;bottom:12px;font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--hair);padding:6px 10px;z-index:4}
+@media (max-width:1250px){.dos{grid-template-columns:1fr}.prep{grid-template-columns:90px 1fr}.prep .der{grid-column:1/-1;border-left:0;border-top:1px solid var(--hair2)}.liq{grid-template-columns:160px 1fr}.liq .der{grid-column:1/-1;border-left:0;border-top:1px solid var(--hair2)}}
+@media (max-width:900px){.app{grid-template-columns:1fr}nav.lado{display:none}.cab,.cuerpo{padding-left:18px;padding-right:18px}.cifras,.kv{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="lado">
+    <div class="logo"><img src="img/logo.svg" alt="Tenerife Luxury Rentals"></div>
+    <div class="menu" id="menu"></div>
+    <div class="pie"><b>Oficina · Costa Adeje</b>Demo: ocupación real de su web a 14-dic-2026. Huéspedes, importes y equipos de ejemplo.</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="velo" id="velo"></div>
+<aside class="cajon" id="cajon"></aside>
+<div class="modal" id="modal"></div>
+<div class="aviso-t" id="toast"></div>
+
+<script>
+/* ═════════ DATOS ═════════ */
+const DISPO = {"consultado":"14-dic-2026","dias":{"apto":[["12-14",1],["12-15",1],["12-16",1],["12-17",1],["12-18",1],["12-19",1],["12-20",1],["12-21",1],["12-22",2],["12-23",2],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",2],["01-03",1],["01-04",1],["01-05",1],["01-06",1],["01-07",1],["01-08",1],["01-09",1],["01-10",2],["01-11",2],["01-12",1],["01-13",1],["01-14",1],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",1],["01-20",1],["01-21",1],["01-22",1],["01-23",1],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",1],["01-31",1],["02-01",1],["02-02",2],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",1],["02-14",2],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",1],["02-21",1],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",2],["03-01",2],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",2],["03-07",1],["03-08",1],["03-09",1],["03-10",1],["03-11",1],["03-12",1],["03-13",2],["03-14",2],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",2],["03-27",1],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",2],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",2],["04-15",1],["04-16",1],["04-17",1],["04-18",1],["04-19",1],["04-20",1],["04-21",1],["04-22",1],["04-23",1],["04-24",1],["04-25",1],["04-26",2],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"pent":[["12-14",1],["12-15",1],["12-16",1],["12-17",1],["12-18",1],["12-19",1],["12-20",1],["12-21",1],["12-22",2],["12-23",2],["12-24",2],["12-25",2],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",2],["01-03",0],["01-04",0],["01-05",0],["01-06",2],["01-07",1],["01-08",1],["01-09",1],["01-10",1],["01-11",1],["01-12",1],["01-13",1],["01-14",2],["01-15",0],["01-16",0],["01-17",0],["01-18",0],["01-19",0],["01-20",0],["01-21",0],["01-22",0],["01-23",2],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",2],["01-31",2],["02-01",1],["02-02",1],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",1],["02-14",1],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",1],["02-21",1],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",1],["03-02",1],["03-03",1],["03-04",1],["03-05",2],["03-06",2],["03-07",2],["03-08",2],["03-09",1],["03-10",1],["03-11",1],["03-12",1],["03-13",1],["03-14",1],["03-15",1],["03-16",2],["03-17",2],["03-18",2],["03-19",2],["03-20",1],["03-21",1],["03-22",1],["03-23",1],["03-24",1],["03-25",1],["03-26",1],["03-27",2],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",1],["04-02",1],["04-03",1],["04-04",2],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",2],["04-18",1],["04-19",1],["04-20",1],["04-21",1],["04-22",1],["04-23",1],["04-24",1],["04-25",2],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",2]],"palm":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",1],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",2],["01-02",2],["01-03",2],["01-04",0],["01-05",0],["01-06",0],["01-07",0],["01-08",0],["01-09",0],["01-10",0],["01-11",0],["01-12",2],["01-13",2],["01-14",2],["01-15",2],["01-16",2],["01-17",2],["01-18",2],["01-19",2],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",0],["01-26",0],["01-27",0],["01-28",0],["01-29",0],["01-30",0],["01-31",0],["02-01",0],["02-02",0],["02-03",0],["02-04",2],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",2],["02-14",2],["02-15",0],["02-16",0],["02-17",0],["02-18",0],["02-19",0],["02-20",0],["02-21",2],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",2],["03-02",2],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",2],["03-14",1],["03-15",1],["03-16",1],["03-17",1],["03-18",1],["03-19",1],["03-20",2],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"luma":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",1],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",2],["01-02",1],["01-03",1],["01-04",1],["01-05",1],["01-06",1],["01-07",1],["01-08",1],["01-09",1],["01-10",1],["01-11",1],["01-12",1],["01-13",2],["01-14",2],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",1],["01-20",1],["01-21",1],["01-22",1],["01-23",1],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",1],["01-31",1],["02-01",1],["02-02",1],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",2],["02-13",1],["02-14",1],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",2],["02-21",2],["02-22",0],["02-23",0],["02-24",0],["02-25",0],["02-26",0],["02-27",0],["02-28",0],["03-01",0],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"siam":[["12-14",1],["12-15",2],["12-16",2],["12-17",2],["12-18",0],["12-19",0],["12-20",0],["12-21",0],["12-22",0],["12-23",0],["12-24",0],["12-25",0],["12-26",0],["12-27",2],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",1],["01-03",2],["01-04",2],["01-05",2],["01-06",2],["01-07",2],["01-08",2],["01-09",2],["01-10",2],["01-11",2],["01-12",2],["01-13",2],["01-14",2],["01-15",2],["01-16",2],["01-17",2],["01-18",2],["01-19",2],["01-20",2],["01-21",2],["01-22",2],["01-23",2],["01-24",2],["01-25",2],["01-26",2],["01-27",2],["01-28",2],["01-29",2],["01-30",2],["01-31",2],["02-01",2],["02-02",2],["02-03",2],["02-04",2],["02-05",2],["02-06",2],["02-07",2],["02-08",2],["02-09",2],["02-10",2],["02-11",2],["02-12",2],["02-13",2],["02-14",2],["02-15",2],["02-16",2],["02-17",2],["02-18",2],["02-19",2],["02-20",2],["02-21",2],["02-22",2],["02-23",2],["02-24",2],["02-25",2],["02-26",2],["02-27",2],["02-28",2],["03-01",2],["03-02",2],["03-03",2],["03-04",2],["03-05",2],["03-06",2],["03-07",2],["03-08",2],["03-09",2],["03-10",2],["03-11",2],["03-12",2],["03-13",2],["03-14",2],["03-15",2],["03-16",2],["03-17",2],["03-18",2],["03-19",2],["03-20",2],["03-21",2],["03-22",2],["03-23",2],["03-24",2],["03-25",2],["03-26",2],["03-27",2],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"sansan":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",2],["12-24",2],["12-25",2],["12-26",2],["12-27",2],["12-28",2],["12-29",2],["12-30",2],["12-31",2],["01-01",2],["01-02",2],["01-03",2],["01-04",2],["01-05",2],["01-06",2],["01-07",2],["01-08",2],["01-09",2],["01-10",0],["01-11",0],["01-12",0],["01-13",0],["01-14",2],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",2],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",2],["01-26",2],["01-27",2],["01-28",2],["01-29",2],["01-30",2],["01-31",2],["02-01",2],["02-02",0],["02-03",0],["02-04",0],["02-05",0],["02-06",0],["02-07",2],["02-08",2],["02-09",2],["02-10",2],["02-11",2],["02-12",2],["02-13",2],["02-14",2],["02-15",2],["02-16",2],["02-17",2],["02-18",2],["02-19",2],["02-20",2],["02-21",2],["02-22",2],["02-23",2],["02-24",2],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",1],["03-02",1],["03-03",2],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",2],["03-26",1],["03-27",1],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",1],["04-02",2],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",2],["04-10",1],["04-11",1],["04-12",1],["04-13",1],["04-14",1],["04-15",1],["04-16",1],["04-17",2],["04-18",0],["04-19",0],["04-20",0],["04-21",2],["04-22",2],["04-23",2],["04-24",2],["04-25",2],["04-26",2],["04-27",2],["04-28",0],["04-29",0],["04-30",0]],"reina":[["12-14",2],["12-15",2],["12-16",2],["12-17",2],["12-18",2],["12-19",2],["12-20",0],["12-21",0],["12-22",0],["12-23",0],["12-24",0],["12-25",0],["12-26",0],["12-27",0],["12-28",0],["12-29",0],["12-30",0],["12-31",0],["01-01",0],["01-02",0],["01-03",0],["01-04",0],["01-05",0],["01-06",0],["01-07",0],["01-08",0],["01-09",0],["01-10",0],["01-11",0],["01-12",0],["01-13",0],["01-14",0],["01-15",0],["01-16",0],["01-17",0],["01-18",0],["01-19",0],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",0],["01-26",0],["01-27",0],["01-28",0],["01-29",0],["01-30",0],["01-31",0],["02-01",0],["02-02",0],["02-03",0],["02-04",0],["02-05",0],["02-06",0],["02-07",0],["02-08",0],["02-09",0],["02-10",0],["02-11",0],["02-12",0],["02-13",0],["02-14",0],["02-15",0],["02-16",0],["02-17",0],["02-18",0],["02-19",0],["02-20",0],["02-21",0],["02-22",0],["02-23",0],["02-24",0],["02-25",0],["02-26",0],["02-27",0],["02-28",0],["03-01",0],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]]}};
+const HOY = new Date(2027, 0, 2);
+const CASAS = [
+  { id:'palm', nombre:'Villa Palm', zona:'Abama', tipo:'Villa', hab:4, banos:4, pax:8, m2:1450, desde:913, foto:'villa-palm', prop:'Familia Lindqvist', puerta:'4817', wifi:'PalmAbama · Bienvenidos2027' },
+  { id:'luma', nombre:'Villa Luma', zona:'Abama', tipo:'Villa', hab:4, banos:5, pax:8, m2:772, desde:985, foto:'villa-luma', prop:'Sr. Hartmann', puerta:'2290', wifi:'Luma · OceanView88' },
+  { id:'sansan', nombre:'Villa San San', zona:'Abama', tipo:'Villa', hab:4, banos:4, pax:8, m2:650, desde:850, foto:'villa-san-san', prop:'Sra. Okafor', puerta:'6603', wifi:'SanSan · Garden450' },
+  { id:'siam', nombre:'Villa Siam Blue 1', zona:'Costa Adeje', tipo:'Villa', hab:3, banos:3, pax:6, m2:600, desde:958, foto:'villa-siam-blue-1', prop:'Inversiones Atlántico S.L.', puerta:'7155', wifi:'SiamBlue · Rocas2027' },
+  { id:'reina', nombre:'Villa La Reina', zona:'Costa Adeje', tipo:'Villa', hab:6, banos:6, pax:12, m2:310, desde:1100, foto:'villa-la-reina', prop:'Sr. y Sra. Moreau', puerta:'3348', wifi:'LaReina · Vistas600' },
+  { id:'apto', nombre:'Seafront Apartment', zona:'La Caleta', tipo:'Apartamento', hab:2, banos:1, pax:4, m2:85, desde:240, foto:'seafront-apartment', prop:'Sr. Bianchi', puerta:'1902', wifi:'Seafront · Caleta240' },
+  { id:'pent', nombre:'Seafront Penthouse', zona:'La Caleta', tipo:'Ático', hab:3, banos:2, pax:5, m2:200, desde:416, foto:'seafront-penthouse', prop:'Sr. Bianchi', puerta:'5521', wifi:'Penthouse · Jacuzzi416' },
+];
+const casaDe = (id) => CASAS.find(c => c.id === id);
+const foto = (c) => 'img/' + c.foto + '.jpg';
+const DIA = 864e5;
+const dkey = (f) => f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
+const desdeKey = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const mas = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n);
+const igual = (a, b) => +a === +b;
+const eur = (n) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+const fc = (f) => f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+const fl = (f) => f.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const factor = (f) => { const m = f.getMonth(), d = f.getDate(); if ((m === 11 && d >= 20) || (m === 0 && d <= 6)) return 1.55; if (m === 11 || m === 1 || m === 2) return 1.15; return 1; };
+const pf = (s) => { const [m, d] = s.split('-').map(Number); return new Date(m === 12 ? 2026 : 2027, m - 1, d); };
+const INI_DATOS = new Date(2026, 11, 14), FIN_DATOS = new Date(2027, 3, 30);
+
+const NOMBRES = [['James y Claire Whitmore', 'Reino Unido'], ['Familia Bergström', 'Suecia'], ['Marco Ricci', 'Italia'], ['Familia Van der Berg', 'Países Bajos'], ['Sophie Laurent', 'Francia'], ['Familia Schneider', 'Alemania'], ['Alejandro Ruiz', 'España'], ['Emma y Lucas Novak', 'Chequia'], ['Familia Al-Mansouri', 'Emiratos'], ['Olivia Brennan', 'Irlanda'], ['Familia Kowalski', 'Polonia'], ['Henrik Dahl', 'Noruega'], ['Familia Rossi', 'Italia'], ['Charlotte Evans', 'Reino Unido'], ['Familia Moreno', 'España'], ['Daniel Weiss', 'Suiza'], ['Familia Nieminen', 'Finlandia'], ['Isabelle Fontaine', 'Bélgica']];
+const CANALES = [['directo', 'Web directa'], ['airbnb', 'Airbnb Luxe'], ['whatsapp', 'WhatsApp']];
+
+let DB = (() => { try { return JSON.parse(localStorage.getItem('tlr-crm-v1')) || null; } catch { return null; } })() || { prep: {}, inc: null, liq: {}, nuevas: [], msgs: {}, n: 20 };
+const guardar = () => { try { localStorage.setItem('tlr-crm-v1', JSON.stringify(DB)); } catch {} };
+
+for (const c of CASAS) {
+  c.dia = {}; for (const [s, v] of DISPO.dias[c.id]) c.dia[dkey(pf(s))] = v;
+  c.res = []; let ini = null;
+  const dias = DISPO.dias[c.id].map(([s, v]) => [pf(s), v]); dias.push([new Date(2027, 4, 1), 0]);
+  for (const [f, v] of dias) {
+    if (v === 1 && !ini) ini = f;
+    if (v !== 1 && ini) {
+      const noches = Math.round((f - ini) / DIA); let imp = 0;
+      for (let x = ini; x < f; x = mas(x, 1)) imp += c.desde * factor(x);
+      const h = hash(c.id + dkey(ini)), [huesped, pais] = NOMBRES[h % NOMBRES.length], canal = CANALES[h % 3];
+      c.res.push({ id: c.id + dkey(ini), casa: c.id, a: ini, b: f, noches, huesped, pais, pax: Math.max(2, c.pax - (h % 3)), canal: canal[0], canalT: canal[1],
+        importe: Math.round(imp / 10) * 10, pagado: h % 4 === 0 && ini > HOY ? 0.3 : 1, cortada: igual(ini, INI_DATOS) });
+      ini = null;
+    }
+  }
+}
+function todasRes() { const r = []; for (const c of CASAS) r.push(...c.res); for (const n of DB.nuevas) r.push({ ...n, a: desdeKey(n.a), b: desdeKey(n.b), nueva: true }); return r; }
+function resDe(id) { return todasRes().filter(r => r.casa === id).sort((a, b) => a.a - b.a); }
+const ocupadaEn = (c, f) => todasRes().some(r => r.casa === c.id && r.a <= f && r.b > f);
+const noDisp = (c, f) => c.dia[dkey(f)] === 2;
+
+function checkin(r) { const d = Math.round((r.a - HOY) / DIA); if (r.a <= HOY) return 'Completado'; if (d <= 7) return hash(r.id) % 3 ? 'Completado' : 'Pendiente'; return 'Se envía ' + fc(mas(r.a, -7)); }
+function mensajes(r) {
+  const d = Math.round((r.a - HOY) / DIA), s = Math.round((r.b - HOY) / DIA);
+  return [['Confirmación', true], ['Check-in online', d <= 7], ['Instrucciones de llegada', d <= 2 || DB.msgs[r.id + 'i']], ['Bienvenida en la casa', d <= 0], ['Pedir reseña', s < 0]];
+}
+
+const INC0 = [
+  { id: 1, casa: 'luma', sala: 'Suite principal', t: 'El aire acondicionado gotea', pri: 'Alta', est: 'Abierta', prov: 'Clima Tenerife', f: '2026-12-30', coste: 120 },
+  { id: 2, casa: 'palm', sala: 'Piscina', t: 'La bomba de la piscina hace ruido', pri: 'Alta', est: 'Abierta', prov: 'Piscinas Sur', f: '2026-12-29', coste: 180 },
+  { id: 3, casa: 'palm', sala: 'Dormitorio 3', t: 'La persiana eléctrica no baja', pri: 'Media', est: 'En curso', prov: 'Electricidad Adeje', f: '2026-12-28', coste: 90 },
+  { id: 4, casa: 'sansan', sala: 'Jacuzzi', t: 'Revisar cloro y filtro del jacuzzi', pri: 'Media', est: 'En curso', prov: 'Piscinas Sur', f: '2026-12-27', coste: 75 },
+  { id: 5, casa: 'reina', sala: 'Cocina', t: 'El horno no calienta', pri: 'Media', est: 'Abierta', prov: 'Servicio técnico', f: '2026-12-26', coste: 150 },
+  { id: 6, casa: 'siam', sala: 'Jardín', t: 'El riego de la entrada no salta', pri: 'Baja', est: 'Abierta', prov: 'Jardines Abama', f: '2026-12-22', coste: 60 },
+  { id: 7, casa: 'pent', sala: 'Terraza', t: 'Cambiar césped artificial junto al jacuzzi', pri: 'Baja', est: 'Abierta', prov: 'Jardines Abama', f: '2026-12-18', coste: 340 },
+  { id: 8, casa: 'apto', sala: 'Salón', t: 'Smart TV sin señal', pri: 'Baja', est: 'Resuelta', prov: 'Servicio técnico', f: '2026-12-15', coste: 0 },
+];
+if (!DB.inc) DB.inc = INC0;
+const PRI_C = { Alta: 'var(--alert)', Media: 'var(--warn)', Baja: 'var(--muted)' };
+const EST_C = { Abierta: 'var(--alert)', 'En curso': 'var(--warn)', Resuelta: 'var(--ok)' };
+const PREV = [['Piscina: química y limpieza', 'Cada semana', 7, c => c.tipo === 'Villa'], ['Jardín y riego', 'Cada 15 días', 14, c => c.tipo === 'Villa'], ['Filtros del aire acondicionado', 'Cada 3 meses', 90, () => true], ['Control de plagas', 'Cada 3 meses', 90, () => true], ['Extintores y detectores', 'Cada año', 365, () => true]];
+
+const EQUIPOS = ['Carmen y Rosa', 'Yurena y Pilar'];
+const PASOS = ['Salida', 'Limpieza', 'Revisión', 'Lista'];
+function cambiosDia(f) {
+  const out = [];
+  for (const c of CASAS) {
+    const r = todasRes().filter(r => r.casa === c.id), sale = r.find(x => igual(x.b, f)), entra = r.find(x => igual(x.a, f) && !x.cortada);
+    if (!sale && !entra) continue;
+    const k = c.id + '|' + dkey(f), def = f < HOY ? 3 : 0;
+    out.push({ c, sale, entra, k, paso: DB.prep[k] ?? (sale ? def : (f < HOY ? 3 : 2)), soloPrep: !sale, equipo: EQUIPOS[hash(k) % 2] });
+  }
+  return out.sort((a, b) => (b.entra ? 1 : 0) - (a.entra ? 1 : 0));
+}
+
+function liquidacion(c, y, m) {
+  const ini = new Date(y, m, 1), fin = new Date(y, m + 1, 1); let bruto = 0, noches = 0, estancias = 0;
+  for (const r of todasRes().filter(r => r.casa === c.id)) {
+    let sum = 0, n = 0; for (let x = new Date(Math.max(r.a, ini)); x < r.b && x < fin; x = mas(x, 1)) { sum += r.importe / r.noches; n++; }
+    if (n) { bruto += sum; noches += n; estancias++; }
+  }
+  const plat = bruto * 0.07, gestion = bruto * 0.20, limp = todasRes().filter(r => r.casa === c.id && r.b >= ini && r.b < fin).length * (c.tipo === 'Villa' ? 140 : 70);
+  const mant = DB.inc.filter(i => i.casa === c.id && desdeKey(i.f) >= ini && desdeKey(i.f) < fin).reduce((s, i) => s + (+i.coste || 0), 0);
+  return { bruto, plat, gestion, limp, mant, noches, estancias, neto: bruto - plat - gestion - limp - mant };
+}
+
+/* ═════════ INTERFAZ ═════════ */
+const S = { v: 'tresd', casa: null, cal0: mas(HOY, -4), mes: { y: 2026, m: 11 }, dia: HOY, fHues: 'todas' };
+const MENU = [['tresd', 'Las casas en directo'], ['-'], ['hoy', 'Hoy'], ['calendario', 'Calendario'], ['casas', 'Casas'], ['huespedes', 'Huéspedes'], ['limpieza', 'Limpieza'], ['mantenimiento', 'Mantenimiento'], ['propietarios', 'Propietarios']];
+const $ = (id) => document.getElementById(id);
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function pintarMenu() {
+  const nInc = DB.inc.filter(i => i.est !== 'Resuelta' && i.pri === 'Alta').length, nCamb = cambiosDia(HOY).filter(x => x.paso < 3).length;
+  $('menu').innerHTML = MENU.map(([k, t]) => k === '-' ? '<div class="sep"></div>' : `<a data-go="${k}" class="${S.v === k ? 'on' : ''}">${t}${k === 'mantenimiento' && nInc ? `<span class="n">${nInc}</span>` : ''}${k === 'limpieza' && nCamb ? `<span class="n">${nCamb}</span>` : ''}</a>`).join('');
+}
+function cab(titulo, sub, acc = '') { return `<header class="cab"><div><h1>${titulo}</h1>${sub ? `<div class="fecha">${sub}</div>` : ''}</div><div class="acc">${acc}</div></header>`; }
+function pintar() {
+  pintarMenu();
+  const v = VISTAS[S.v](); $('main').classList.toggle('full', S.v === 'tresd'); $('main').innerHTML = v; $('main').scrollTop = 0; S.casa3d = null;
+}
+
+const VISTAS = {
+  hoy() {
+    const R = todasRes(), lleg = R.filter(r => igual(r.a, HOY) && !r.cortada), sal = R.filter(r => igual(r.b, HOY));
+    const ocup = CASAS.filter(c => ocupadaEn(c, HOY)).length;
+    const mesIng = CASAS.reduce((s, c) => s + liquidacion(c, HOY.getFullYear(), HOY.getMonth()).bruto, 0);
+    const camb = cambiosDia(HOY);
+    const urg = DB.inc.filter(i => i.est !== 'Resuelta' && i.pri === 'Alta');
+    const ciPend = R.filter(r => r.a > HOY && r.a <= mas(HOY, 7) && checkin(r) === 'Pendiente');
+    const mov = (r, tipo) => { const c = casaDe(r.casa); return `<div class="mov"><img src="${foto(c)}" alt=""><div class="t"><h3>${c.nombre}</h3><div class="q">${r.huesped} · ${r.pax} huéspedes</div>
+      <div class="d">${tipo === 'llega' ? `${r.noches} noches · ${r.canalT} · check-in online ${checkin(r).toLowerCase()}` : `Estuvieron ${r.noches} noches · reseña se pide mañana`}</div></div>
+      <div class="der"><div class="hora">${tipo === 'llega' ? '15:00' : '12:00'}<small>${tipo === 'llega' ? 'entrada' : 'salida'}</small></div><button class="btn sec peq" data-res="${r.id}">Ver reserva</button></div></div>`; };
+    return cab('Hoy', fl(HOY).replace(/^./, x => x.toUpperCase())) + `<div class="cuerpo">
+      <div class="portada" style="background-image:url(img/portada.jpg)"><div><h2>Buenos días.</h2><p>Hoy ${sal.length === 1 ? 'sale 1 reserva' : `salen ${sal.length} reservas`} y ${lleg.length === 1 ? 'llega 1' : `llegan ${lleg.length}`}. ${camb.filter(x => x.paso < 3).length ? `${camb.filter(x => x.paso < 3).length} ${camb.filter(x => x.paso < 3).length === 1 ? 'casa tiene' : 'casas tienen'} que quedar listas.` : 'Todas las casas están listas.'}</p></div></div>
+      <div class="cifras"><div><b>${ocup} de ${CASAS.length}</b><span>casas ocupadas esta noche</span></div><div><b>${lleg.length}</b><span>llegadas hoy</span></div><div><b>${sal.length}</b><span>salidas hoy</span></div><div><b>${eur(mesIng)}</b><span>reservado en ${HOY.toLocaleDateString('es-ES', { month: 'long' })}</span></div></div>
+      <div class="dos">
+        <div class="bloque"><h2 class="sec">Llegadas <small>${lleg.length}</small></h2>${lleg.map(r => mov(r, 'llega')).join('') || '<div class="vacio">Hoy no llega nadie.</div>'}</div>
+        <div class="bloque"><h2 class="sec">Salidas <small>${sal.length}</small></h2>${sal.map(r => mov(r, 'sale')).join('') || '<div class="vacio">Hoy no sale nadie.</div>'}</div>
+      </div>
+      <div class="bloque"><h2 class="sec">Casas que preparar hoy</h2>${camb.map(prepFila).join('') || '<div class="vacio">Hoy no hay cambios de huéspedes.</div>'}</div>
+      <div class="bloque"><h2 class="sec">Pendiente de atender</h2>
+        ${urg.map(i => `<div class="aviso"><i style="background:var(--alert)"></i><div class="t"><b>${casaDe(i.casa).nombre}</b> · ${i.t}<small>Prioridad alta · ${i.prov} · desde el ${fc(desdeKey(i.f))}</small></div><button class="btn sec peq" data-go="mantenimiento">Ver</button></div>`).join('')}
+        ${ciPend.map(r => `<div class="aviso"><i style="background:var(--warn)"></i><div class="t"><b>${r.huesped}</b> no ha hecho el check-in online<small>Llega a ${casaDe(r.casa).nombre} el ${fc(r.a)} · necesario para el parte de viajeros</small></div><button class="btn sec peq" data-recordar="${r.id}">Recordárselo</button></div>`).join('')}
+        ${CASAS.filter(c => !DB.liq[c.id + '|2026-11']).length ? `<div class="aviso"><i style="background:var(--info)"></i><div class="t"><b>Liquidaciones de diciembre</b> por enviar a ${CASAS.filter(c => !DB.liq[c.id + '|2026-11']).length} propietarios<small>Se preparan solas con las reservas y los gastos del mes</small></div><button class="btn sec peq" data-go="propietarios">Revisar</button></div>` : ''}
+      </div></div>`;
+  },
+  calendario() {
+    const N = 28, d0 = S.cal0, dias = Array.from({ length: N }, (_, i) => mas(d0, i)), fin = mas(d0, N);
+    const col = (f) => (f - d0) / DIA / N * 100;
+    const cabd = `<div class="fila cabd"><div class="casa" style="font-size:13px;color:var(--muted)">${d0.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(/^./, x => x.toUpperCase())}</div><div class="dias" style="grid-template-columns:repeat(${N},1fr)">${dias.map(f => `<div class="dia ${igual(f, HOY) ? 'hoy' : ''} ${[0, 6].includes(f.getDay()) ? 'fin' : ''}">${'DLMXJVS'[f.getDay()]}<b>${f.getDate()}</b></div>`).join('')}</div></div>`;
+    const filas = CASAS.map(c => {
+      const rs = resDe(c.id).filter(r => r.b > d0 && r.a < fin);
+      return `<div class="fila"><div class="casa"><img src="${foto(c)}" alt=""><div><b>${c.nombre}</b><small>${c.zona}</small></div></div>
+        <div class="dias" style="grid-template-columns:repeat(${N},1fr)">${dias.map(f => `<div class="dia ${noDisp(c, f) ? 'no' : ''} ${[0, 6].includes(f.getDay()) ? 'fin' : ''}" ${noDisp(c, f) ? '' : `data-nueva="${c.id}|${dkey(f)}"`}></div>`).join('')}
+        ${rs.map(r => { const a = Math.max(col(r.a) + 100 / N / 2, 0), b = Math.min(col(r.b) + 100 / N / 2, 100); return `<div class="res c-${r.nueva ? 'nueva' : r.canal} ${r.nueva ? 'nueva' : ''}" data-res="${r.id}" style="left:calc(${a}% + 2px);width:calc(${b - a}% - 4px)" title="${r.huesped} · ${fc(r.a)} – ${fc(r.b)}">${r.huesped}<small>${r.noches} noches · ${r.canalT}</small></div>`; }).join('')}
+        ${HOY >= d0 && HOY < fin ? `<div class="lhoy" style="left:${col(HOY) + 100 / N / 2}%"></div>` : ''}</div></div>`;
+    }).join('');
+    return cab('Calendario', 'Todas las casas de un vistazo. Pulsa un hueco libre para crear una reserva.', `<div class="flechas"><button data-cal="-14" title="Antes">‹</button><span>${fc(d0)} – ${fc(mas(fin, -1))}</span><button data-cal="14" title="Después">›</button></div><button class="btn sec" data-cal="hoy">Hoy</button>`)
+      + `<div class="cuerpo"><div class="cal">${cabd}${filas}</div>
+      <div class="leyenda"><span><i style="background:var(--ink)"></i>Web directa</span><span><i style="background:#5c4d3b"></i>Airbnb Luxe</span><span><i style="background:#3e5568"></i>WhatsApp</span><span><i style="background:var(--gold)"></i>Creada aquí</span><span><i style="background:repeating-linear-gradient(135deg,#fff 0 3px,#d9cfbd 3px 4px);border:1px solid var(--hair)"></i>No disponible</span></div></div>`;
+  },
+  casas() {
+    if (S.casa) return fichaCasa(casaDe(S.casa));
+    return cab('Casas', `${CASAS.length} propiedades en Abama, Costa Adeje y La Caleta`) + `<div class="cuerpo"><div class="casas">${CASAS.map(c => {
+      const ahora = resDe(c.id).find(r => r.a <= HOY && r.b > HOY), prox = resDe(c.id).find(r => r.a > HOY), o = ocup90(c);
+      return `<div class="casa-t" data-casa="${c.id}"><div class="foto" style="background-image:url(${foto(c)})"><span>${ahora ? 'Ocupada hasta el ' + fc(ahora.b) : noDisp(c, HOY) ? 'No disponible hoy' : 'Libre hoy'}</span></div>
+        <div class="t"><h3>${c.nombre}</h3><div class="z">${c.tipo} · ${c.zona}</div>
+        <div class="datos"><span><b>${c.hab}</b> dormitorios</span><span><b>${c.banos}</b> baños</span><span><b>${c.pax}</b> huéspedes</span></div>
+        <div class="prox">${prox ? `Próxima llegada: <b>${fc(prox.a)}</b> · ${prox.huesped}` : 'Sin llegadas próximas'}<br>Ocupación próximos 90 días: <b>${o} %</b></div></div></div>`;
+    }).join('')}</div></div>`;
+  },
+  huespedes() {
+    const R = todasRes().filter(r => r.b >= HOY && r.a <= mas(HOY, 60)).sort((a, b) => a.a - b.a);
+    const F = { todas: R, dentro: R.filter(r => r.a <= HOY), llegan: R.filter(r => r.a > HOY), pend: R.filter(r => checkin(r) === 'Pendiente' || r.pagado < 1) };
+    const lista = F[S.fHues];
+    return cab('Huéspedes', 'Estancias actuales y de los próximos 60 días') + `<div class="cuerpo">
+      <div class="filtros">${[['todas', 'Todas'], ['dentro', 'Alojados ahora'], ['llegan', 'Próximas llegadas'], ['pend', 'Con algo pendiente']].map(([k, t]) => `<button data-fh="${k}" class="${S.fHues === k ? 'on' : ''}">${t} · ${F[k].length}</button>`).join('')}</div>
+      <table class="tabla"><thead><tr><th>Huésped</th><th>Casa</th><th>Fechas</th><th>Check-in y parte de viajeros</th><th>Pago</th><th>Mensajes automáticos</th></tr></thead><tbody>
+      ${lista.map(r => { const c = casaDe(r.casa), ci = checkin(r); return `<tr class="clic" data-res="${r.id}"><td><b>${r.huesped}</b><small>${r.pais} · ${r.pax} personas</small></td>
+        <td><div class="mini"><img src="${foto(c)}" alt=""><span>${c.nombre}</span></div></td><td>${fc(r.a)} – ${fc(r.b)}<small>${r.noches} noches · ${r.canalT}</small></td>
+        <td><span class="est" style="color:${ci === 'Completado' ? 'var(--ok)' : ci === 'Pendiente' ? 'var(--alert)' : 'var(--muted)'}">${ci}</span><small>${r.a <= HOY ? 'Parte enviado a SES' : 'Parte al llegar'}</small></td>
+        <td><span class="est" style="color:${r.pagado < 1 ? 'var(--warn)' : 'var(--ok)'}">${r.pagado < 1 ? 'Señal del 30 %' : 'Pagado'}</span><small>${eur(r.importe)}</small></td>
+        <td>${(() => { const M = mensajes(r), n = M.filter(x => x[1]).length, sig = M.find(x => !x[1]); return `<b>${n} de ${M.length} enviados</b><small>${sig ? 'Siguiente: ' + sig[0].toLowerCase() : 'Todos enviados'}</small>`; })()}</td></tr>`; }).join('') || '<tr><td colspan="6" class="nota">Nada en esta lista.</td></tr>'}</tbody></table></div>`;
+  },
+  limpieza() {
+    const f = S.dia, camb = cambiosDia(f);
+    const prox = Array.from({ length: 7 }, (_, i) => mas(HOY, i + 1)).map(d => ({ d, n: cambiosDia(d).length })).filter(x => x.n);
+    return cab('Limpieza', 'Lo que tiene que quedar listo y quién lo hace', `<div class="flechas"><button data-dia="-1">‹</button><span>${igual(f, HOY) ? 'Hoy · ' : ''}${fc(f)}</span><button data-dia="1">›</button></div>`) + `<div class="cuerpo">
+      <div class="bloque"><h2 class="sec">${igual(f, HOY) ? 'Hoy' : fl(f).replace(/^./, x => x.toUpperCase())} <small>${camb.length} ${camb.length === 1 ? 'casa' : 'casas'}</small></h2>
+      <p class="nota" style="margin:-6px 0 16px;font-size:15px">Pulsa el botón de cada casa cuando termine cada paso. La oficina lo ve al momento.</p>
+      ${camb.map(prepFila).join('') || '<div class="vacio">Este día no hay cambios de huéspedes.</div>'}</div>
+      <div class="dos"><div class="bloque"><h2 class="sec">Equipos</h2><div class="caja">${EQUIPOS.map(e => `<div class="lin"><span><b>${e}</b></span><span class="nota">${(n => n === 1 ? '1 limpieza' : n + ' limpiezas')(camb.filter(x => x.equipo === e && !x.soloPrep).length)} este día</span></div>`).join('')}<div class="lin"><span><b>Laura</b></span><span class="nota">revisión final y llegadas</span></div></div></div>
+      <div class="bloque"><h2 class="sec">Próximos días</h2><div class="caja">${prox.map(x => `<div class="lin"><span>${fl(x.d)}</span><span><b>${x.n}</b> ${x.n === 1 ? 'casa' : 'casas'}</span></div>`).join('') || '<p class="nota">Sin cambios la próxima semana.</p>'}</div></div></div></div>`;
+  },
+  mantenimiento() {
+    const ab = DB.inc.filter(i => i.est !== 'Resuelta').sort((a, b) => ['Alta', 'Media', 'Baja'].indexOf(a.pri) - ['Alta', 'Media', 'Baja'].indexOf(b.pri)), res = DB.inc.filter(i => i.est === 'Resuelta');
+    const prev = []; for (const c of CASAS) for (const [t, fr, cada, ok] of PREV) if (ok(c)) { const k = c.id + t, ult = DB.msgs['p' + k] ? desdeKey(DB.msgs['p' + k]) : mas(HOY, -(hash(k) % (cada + 5))), dd = Math.round((mas(ult, cada) - HOY) / DIA); prev.push({ c, t, fr, dd, k }); }
+    prev.sort((a, b) => a.dd - b.dd);
+    const fila = (i) => `<tr><td><div class="mini"><img src="${foto(casaDe(i.casa))}" alt=""><span><b>${casaDe(i.casa).nombre}</b><small>${i.sala}</small></span></div></td><td>${i.t}<small>${i.prov} · desde el ${fc(desdeKey(i.f))}</small></td>
+      <td><span class="est" style="color:${PRI_C[i.pri]}">${i.pri}</span></td><td class="num">${i.coste ? eur(i.coste) : '—'}</td><td><span class="est" style="color:${EST_C[i.est]}"><span class="dot" style="background:${EST_C[i.est]}"></span>${i.est}</span></td>
+      <td style="text-align:right">${i.est === 'Abierta' ? `<button class="btn sec peq" data-inc="${i.id}|En curso">Avisar al proveedor</button>` : ''} ${i.est !== 'Resuelta' ? `<button class="btn peq" data-inc="${i.id}|Resuelta">Resuelta</button>` : ''}</td></tr>`;
+    return cab('Mantenimiento', `${ab.length} incidencias abiertas · ${eur(ab.reduce((s, i) => s + i.coste, 0))} previstos`, '<button class="btn" data-nueva-inc>Nueva incidencia</button>') + `<div class="cuerpo">
+      <div class="bloque"><h2 class="sec">Abiertas</h2><table class="tabla"><thead><tr><th>Casa</th><th>Qué pasa</th><th>Prioridad</th><th style="text-align:right">Coste</th><th>Estado</th><th></th></tr></thead><tbody>${ab.map(fila).join('') || '<tr><td colspan="6" class="nota">Nada abierto.</td></tr>'}</tbody></table></div>
+      <div class="dos"><div class="bloque"><h2 class="sec">Revisiones periódicas</h2><div class="caja">${prev.slice(0, 9).map(x => `<div class="lin"><span><b>${x.t}</b><br><span class="nota">${x.c.nombre} · ${x.fr}</span></span><span><span class="est" style="color:${x.dd < 0 ? 'var(--alert)' : x.dd <= 7 ? 'var(--warn)' : 'var(--ok)'}">${x.dd < 0 ? 'Vencida hace ' + -x.dd + ' días' : x.dd === 0 ? 'Hoy' : 'En ' + x.dd + ' días'}</span><br><button class="btn sec peq" style="margin-top:6px" data-prev="${x.k}">Hecha hoy</button></span></div>`).join('')}</div></div>
+      <div class="bloque"><h2 class="sec">Resueltas</h2><table class="tabla"><tbody>${res.map(i => `<tr><td><b>${casaDe(i.casa).nombre}</b><small>${i.t}</small></td><td class="num">${i.coste ? eur(i.coste) : '—'}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  },
+  propietarios() {
+    const { y, m } = S.mes, nm = new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    const L = CASAS.map(c => ({ c, l: liquidacion(c, y, m) }));
+    const tot = (k) => L.reduce((s, x) => s + x.l[k], 0);
+    return cab('Propietarios', 'Liquidaciones mensuales, listas para enviar', `<div class="flechas"><button data-mes="-1">‹</button><span>${nm.replace(/^./, x => x.toUpperCase())}</span><button data-mes="1">›</button></div>`) + `<div class="cuerpo">
+      <div class="kv"><div><b>${eur(tot('bruto'))}</b><span>ingresos de reservas</span></div><div><b>${eur(L.reduce((s, x) => s + Math.max(0, x.l.neto), 0))}</b><span>a pagar a propietarios</span></div><div><b>${eur(tot('gestion'))}</b><span>comisión de gestión (20 %)</span></div><div><b>${L.filter(x => DB.liq[x.c.id + '|' + y + '-' + m]).length} de ${CASAS.length}</b><span>liquidaciones enviadas</span></div></div>
+      ${L.map(({ c, l }) => { const k = c.id + '|' + y + '-' + m, env = DB.liq[k], b = l.bruto || 1;
+        const partes = [['Propietario', Math.max(0, l.neto), 'var(--ink)'], ['Gestión', l.gestion, 'var(--gold)'], ['Plataformas', l.plat, '#c9bea9'], ['Limpiezas', l.limp, '#8a7d68'], ['Mantenimiento', l.mant, 'var(--alert)']];
+        return `<div class="liq"><div class="foto" style="background-image:url(${foto(c)})"></div><div class="t"><h3>${c.nombre}</h3><div class="prop">${c.prop}</div>
+        ${l.bruto ? `<div class="barra">${partes.map(([, v, col]) => `<i style="width:${v / b * 100}%;background:${col}"></i>`).join('')}</div>
+          <div class="desg">${partes.filter(p => p[1] > 0).map(([n, v, col]) => `<span><i style="background:${col}"></i>${n} ${eur(v)}</span>`).join('')}</div>
+          <p class="nota" style="margin-top:10px">${l.estancias} ${l.estancias === 1 ? 'estancia' : 'estancias'} · ${l.noches} noches · ingresos ${eur(l.bruto)}</p>`
+        : `<p style="margin-top:14px;font-size:15px">Sin estancias este mes.</p><p class="nota" style="margin-top:4px">${l.mant ? `Gastos de mantenimiento a cargo del propietario: ${eur(l.mant)}` : 'Sin gastos.'}</p>`}</div>
+        <div class="der"><div class="neto">${l.bruto ? eur(l.neto) : (l.mant ? '− ' + eur(l.mant) : '0 €')}<small>${l.bruto ? 'a pagar al propietario' : l.mant ? 'a cargo del propietario' : 'sin movimientos'}</small></div>
+        <div>${env ? `<div class="env">Enviada el ${fc(desdeKey(env))}</div>` : ''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec peq" data-doc="${c.id}">Ver liquidación</button>${env ? '' : `<button class="btn peq" data-env="${k}">Enviar</button>`}</div></div></div></div>`; }).join('')}</div>`;
+  },
+  tresd() { return `<iframe class="tresd" src="3d/index.html?modo=prop&embed=1${S.casa3d ? '&v=' + S.casa3d : ''}" title="Las casas en directo"></iframe>`; },
+};
+function ocup90(c) { let n = 0, k = 0; for (let i = 0; i < 90; i++) { const f = mas(HOY, i); if (c.dia[dkey(f)] === undefined) continue; k++; if (ocupadaEn(c, f)) n++; } return k ? Math.round(n / k * 100) : 0; }
+function prepFila(x) {
+  const c = x.c, pasos = x.soloPrep ? ['Preparación', 'Lista'] : PASOS, p = x.soloPrep ? (x.paso >= 3 ? 1 : 0) : x.paso;
+  const sig = x.soloPrep ? ['Preparada'] : ['Huéspedes fuera', 'Limpieza terminada', 'Revisada, todo bien'];
+  return `<div class="prep"><img src="${foto(c)}" alt=""><div class="t"><h3>${c.nombre}</h3>
+    <div class="d">${x.sale ? 'Salen a las 12:00' : 'Casa vacía'}${x.entra ? ` · <b style="color:var(--alert)">entran hoy a las 15:00</b> · ${x.entra.huesped}` : ' · hoy no entra nadie'}</div>
+    <div class="pasos" style="grid-template-columns:repeat(${pasos.length},1fr)">${pasos.map((n, i) => `<div class="${i < p ? 'ok' : i === p ? 'ya' : ''}"><i></i>${n}</div>`).join('')}</div></div>
+    <div class="der">${x.paso >= 3 ? `<div class="listo">Lista para entrar</div><span class="nota">${x.soloPrep ? 'Preparada por Laura' : 'Limpieza: ' + x.equipo + ' · revisada por Laura'}</span>`
+      : `<span class="nota">${x.soloPrep ? 'Laura' : x.paso < 2 ? x.equipo : 'Laura'}</span><button class="btn" data-paso="${x.k}|${x.soloPrep ? 3 : x.paso + 1}">${x.soloPrep ? sig[0] : sig[x.paso]}</button>`}</div></div>`;
+}
+function fichaCasa(c) {
+  const rs = resDe(c.id).filter(r => r.b >= HOY).slice(0, 5), inc = DB.inc.filter(i => i.casa === c.id && i.est !== 'Resuelta'), l = liquidacion(c, 2026, 11);
+  return cab(c.nombre, `${c.tipo} · ${c.zona}`, `<button class="btn sec" data-ver3d="${c.id}">Ver en 3D</button><button class="btn" data-nueva="${c.id}|${dkey(HOY)}">Nueva reserva</button>`) + `<div class="cuerpo">
+    <button class="volver" data-casa="">‹ Todas las casas</button>
+    <div class="ficha-h" style="background-image:url(${foto(c)});margin-top:0"><div><h2>${c.nombre}</h2><p>${c.hab} dormitorios · ${c.banos} baños · hasta ${c.pax} huéspedes · desde ${eur(c.desde)} la noche</p></div></div>
+    <div class="kv"><div><b>${ocup90(c)} %</b><span>ocupación próximos 90 días</span></div><div><b>${eur(l.bruto)}</b><span>ingresos en diciembre</span></div><div><b>${inc.length}</b><span>incidencias abiertas</span></div><div><b>${eur(l.neto)}</b><span>para ${c.prop} en diciembre</span></div></div>
+    <div class="dos"><div class="bloque"><h2 class="sec">Próximas reservas</h2><table class="tabla"><tbody>${rs.map(r => `<tr class="clic" data-res="${r.id}"><td><b>${r.huesped}</b><small>${r.pais} · ${r.canalT}</small></td><td>${fc(r.a)} – ${fc(r.b)}<small>${r.noches} noches</small></td><td class="num">${eur(r.importe)}</td></tr>`).join('') || '<tr><td class="nota">Sin reservas próximas.</td></tr>'}</tbody></table></div>
+    <div class="bloque"><h2 class="sec">Acceso y llegada</h2><div class="caja"><div class="lin"><span>Código de la puerta</span><span class="codigo">${c.puerta}</span></div><div class="lin"><span>Wifi</span><span>${c.wifi}</span></div><div class="lin"><span>Entrada · salida</span><span>15:00 · 12:00</span></div><div class="lin"><span>El código se cambia</span><span>en cada salida, automáticamente</span></div></div></div></div>
+    <div class="dos"><div class="bloque"><h2 class="sec">Incidencias</h2><div class="caja">${inc.map(i => `<div class="lin"><span><b>${i.t}</b><br><span class="nota">${i.sala} · ${i.prov}</span></span><span class="est" style="color:${PRI_C[i.pri]}">${i.pri}</span></div>`).join('') || '<p class="nota">Todo en orden.</p>'}</div></div>
+    <div class="bloque"><h2 class="sec">Ropa y consumibles</h2><div class="caja"><div class="lin"><span>Juegos de cama por cambio</span><span>${c.hab}</span></div><div class="lin"><span>Toallas por cambio</span><span>${c.pax * 3}${c.tipo === 'Villa' ? ' + ' + c.pax * 2 + ' de piscina' : ''}</span></div><div class="lin"><span>Amenities y pack de bienvenida</span><span>${hash(c.id) % 3 ? 'Repuesto' : '<span style="color:var(--alert);font-weight:600">Reponer</span>'}</span></div></div></div></div></div>`;
+}
+
+/* Panel de reserva */
+function abrirCajon(html) { $('cajon').innerHTML = `<button class="cerrar" data-cerrar>×</button>` + html; $('cajon').classList.add('on'); $('velo').classList.add('on'); $('cajon').scrollTop = 0; }
+function cerrar() { $('cajon').classList.remove('on'); $('velo').classList.remove('on'); $('modal').classList.remove('on'); }
+function cajonReserva(id) {
+  const r = todasRes().find(x => x.id === id), c = casaDe(r.casa), d = Math.round((r.a - HOY) / DIA);
+  abrirCajon(`<div class="foto" style="background-image:url(${foto(c)})"></div><div class="t">
+    <p class="nota">${c.nombre} · ${r.canalT}</p><h2>${r.huesped}</h2><p style="margin-top:6px;color:var(--text2)">${r.pais} · ${r.pax} personas</p>
+    <div class="caja" style="margin-top:20px;padding:6px 18px"><div class="lin"><span>Entrada</span><span><b>${fl(r.a)}</b> · 15:00</span></div><div class="lin"><span>Salida</span><span><b>${fl(r.b)}</b> · 12:00</span></div><div class="lin"><span>Noches</span><span>${r.noches}</span></div><div class="lin"><span>Importe</span><span><b>${eur(r.importe)}</b></span></div><div class="lin"><span>Pagado</span><span style="color:${r.pagado < 1 ? 'var(--warn)' : 'var(--ok)'};font-weight:600">${r.pagado < 1 ? eur(r.importe * 0.3) + ' de señal · falta ' + eur(r.importe * 0.7) : 'Todo pagado'}</span></div><div class="lin"><span>Check-in online</span><span>${checkin(r)}</span></div></div>
+    <h3 style="font-family:var(--serif);font-weight:500;font-size:24px;margin:26px 0 6px">Mensajes al huésped</h3>
+    ${mensajes(r).map(([t, si], i) => `<div class="paso-m ${si ? 'si' : ''}"><i></i><span>${t}<small>${['Al reservar', '7 días antes', '2 días antes, con código y ubicación', 'El día de llegada', 'Al día siguiente de salir'][i]}</small></span><span class="nota">${si ? 'Enviado' : 'Programado'}</span></div>`).join('')}
+    <div class="btns">${d > 0 ? `<button class="btn" data-instr="${r.id}">Enviar instrucciones ahora</button>` : ''}${r.pagado < 1 ? `<button class="btn sec" data-cobro="${r.id}">Enviar enlace de pago</button>` : ''}</div></div>`);
+}
+function cajonNueva(casaId, fecha) {
+  const c = casaDe(casaId);
+  abrirCajon(`<div class="foto" style="background-image:url(${foto(c)})"></div><div class="t"><p class="nota">Nueva reserva</p><h2>${c.nombre}</h2>
+    <label>Nombre del huésped<input id="nNom" placeholder="Nombre y apellidos"></label>
+    <div class="dos2"><label>Entrada<input id="nA" type="date" value="${fecha}"></label><label>Salida<input id="nB" type="date" value="${dkey(mas(desdeKey(fecha), 5))}"></label></div>
+    <div class="dos2"><label>Personas<input id="nPax" type="number" min="1" max="${c.pax}" value="${Math.min(4, c.pax)}"></label><label>Canal<select id="nCan">${CANALES.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label></div>
+    <label>Teléfono o email<input id="nTel" placeholder="Para enviarle el check-in online"></label>
+    <p class="nota" id="nPrecio" style="margin-top:14px"></p>
+    <div class="btns"><button class="btn" data-crear="${c.id}">Crear reserva</button><button class="btn sec" data-cerrar>Cancelar</button></div></div>`);
+  precioNueva(c);
+}
+function precioNueva(c) {
+  const a = desdeKey($('nA').value), b = desdeKey($('nB').value), n = Math.round((b - a) / DIA); if (!(n > 0)) { $('nPrecio').textContent = 'La salida tiene que ser después de la entrada.'; return; }
+  let imp = 0; for (let x = a; x < b; x = mas(x, 1)) imp += c.desde * factor(x);
+  const choca = todasRes().some(r => r.casa === c.id && r.a < b && r.b > a) || Array.from({ length: n }, (_, i) => mas(a, i)).some(f => noDisp(c, f));
+  $('nPrecio').innerHTML = choca ? '<span style="color:var(--alert);font-weight:600">Esas fechas no están libres.</span>' : `${n} noches · precio de tarifa <b style="color:var(--text)">${eur(Math.round(imp / 10) * 10)}</b>`;
+  $('nPrecio').dataset.ok = choca ? '' : '1'; $('nPrecio').dataset.imp = Math.round(imp / 10) * 10;
+}
+function documento(id) {
+  const c = casaDe(id), { y, m } = S.mes, l = liquidacion(c, y, m), nm = new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  const rs = todasRes().filter(r => r.casa === c.id && r.b > new Date(y, m, 1) && r.a < new Date(y, m + 1, 1));
+  $('modal').innerHTML = `<div class="doc"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="dlogo"><img src="img/logo.svg" alt="Tenerife Luxury Rentals"></div><button class="btn sec peq" data-cerrar>Cerrar</button></div>
+    <p class="nota">Liquidación de ${nm}</p><h2>${c.nombre}</h2><p style="color:var(--text2);margin:4px 0 26px">${c.prop}</p>
+    <h3 style="font-size:14px;color:var(--muted);font-weight:600;margin-bottom:4px">Estancias</h3>
+    ${rs.map(r => `<div class="lin"><span>${r.huesped} · ${fc(r.a)} – ${fc(r.b)}</span><span>${eur(r.importe)}</span></div>`).join('') || '<p class="nota">Sin estancias este mes.</p>'}
+    <h3 style="font-size:14px;color:var(--muted);font-weight:600;margin:24px 0 4px">Resumen</h3>
+    <div class="lin"><span>Ingresos del mes (noches de ${nm.split(' ')[0]})</span><span>${eur(l.bruto)}</span></div><div class="lin"><span>Comisión de plataformas</span><span>− ${eur(l.plat)}</span></div><div class="lin"><span>Gestión Tenerife Luxury Rentals (20 %)</span><span>− ${eur(l.gestion)}</span></div><div class="lin"><span>Limpiezas</span><span>− ${eur(l.limp)}</span></div><div class="lin"><span>Mantenimiento y reparaciones</span><span>− ${eur(l.mant)}</span></div>
+    <div class="total"><span>${l.neto >= 0 ? 'A transferir al propietario' : 'A cargo del propietario'}</span><span>${eur(Math.abs(l.neto))}</span></div>
+    <p class="nota" style="margin-top:30px">Facturas de proveedores y fotos de cada reparación adjuntas. Transferencia el día 5 del mes siguiente.</p></div>`;
+  $('modal').classList.add('on'); $('velo').classList.add('on');
+}
+function cajonIncidencia() {
+  abrirCajon(`<div class="t" style="padding-top:60px"><p class="nota">Mantenimiento</p><h2>Nueva incidencia</h2>
+    <label>Casa<select id="iCasa">${CASAS.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select></label>
+    <label>Qué pasa<input id="iT" placeholder="Por ejemplo: la ducha pierde agua"></label>
+    <label>Dónde<input id="iSala" placeholder="Baño principal, cocina, piscina…"></label>
+    <div class="dos2"><label>Prioridad<select id="iPri"><option>Alta</option><option selected>Media</option><option>Baja</option></select></label><label>Coste estimado (€)<input id="iCoste" type="number" min="0" value="0"></label></div>
+    <label>Proveedor<select id="iProv">${['Piscinas Sur', 'Clima Tenerife', 'Electricidad Adeje', 'Fontanería Costa Adeje', 'Jardines Abama', 'Servicio técnico', 'Mantenimiento propio'].map(p => `<option>${p}</option>`).join('')}</select></label>
+    <div class="btns"><button class="btn" data-crear-inc>Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div></div>`);
+}
+
+/* Clics */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-ver3d],[data-go],[data-res],[data-casa],[data-cal],[data-nueva],[data-paso],[data-fh],[data-dia],[data-inc],[data-prev],[data-mes],[data-env],[data-doc],[data-cerrar],[data-crear],[data-instr],[data-cobro],[data-recordar],[data-nueva-inc],[data-crear-inc]');
+  if (e.target.id === 'velo') return cerrar();
+  if (!t) return; const d = t.dataset;
+  if (d.ver3d) { S.v = 'tresd'; S.casa = null; S.casa3d = d.ver3d; return pintar(); }
+  if (d.go) { S.v = d.go; S.casa = null; cerrar(); return pintar(); }
+  if (d.res) return cajonReserva(d.res);
+  if (d.casa !== undefined) { S.v = 'casas'; S.casa = d.casa || null; return pintar(); }
+  if (d.cal) { S.cal0 = d.cal === 'hoy' ? mas(HOY, -4) : mas(S.cal0, +d.cal); return pintar(); }
+  if (d.nueva) { const [c, f] = d.nueva.split('|'); return cajonNueva(c, f); }
+  if (d.paso) { const [k, p] = d.paso.split('|'); DB.prep[k] = +p; guardar(); toast(+p >= 3 ? 'Casa lista para entrar. La oficina ya lo sabe.' : 'Paso guardado.'); return pintar(); }
+  if (d.fh) { S.fHues = d.fh; return pintar(); }
+  if (d.dia) { S.dia = mas(S.dia, +d.dia); return pintar(); }
+  if (d.inc) { const [id, est] = d.inc.split('|'); DB.inc.find(i => i.id === +id).est = est; guardar(); toast(est === 'Resuelta' ? 'Incidencia resuelta. Se lo contamos al propietario en su liquidación.' : 'Aviso enviado al proveedor por WhatsApp.'); return pintar(); }
+  if (d.prev) { DB.msgs['p' + d.prev] = dkey(HOY); guardar(); toast('Revisión anotada.'); return pintar(); }
+  if (d.mes) { S.mes.m += +d.mes; if (S.mes.m < 0) { S.mes.m = 11; S.mes.y--; } if (S.mes.m > 11) { S.mes.m = 0; S.mes.y++; } return pintar(); }
+  if (d.env) { DB.liq[d.env] = dkey(HOY); guardar(); toast('Liquidación enviada al propietario por email.'); return pintar(); }
+  if (d.doc) return documento(d.doc);
+  if (d.cerrar !== undefined) return cerrar();
+  if (d.instr) { DB.msgs[d.instr + 'i'] = 1; guardar(); toast('Instrucciones de llegada enviadas por WhatsApp.'); return cajonReserva(d.instr); }
+  if (d.cobro) return toast('Enlace de pago enviado al huésped.');
+  if (d.recordar) return toast('Recordatorio de check-in enviado por WhatsApp.');
+  if (d.nuevaInc !== undefined) return cajonIncidencia();
+  if (d.crearInc !== undefined) {
+    const tx = $('iT').value.trim(); if (!tx) return $('iT').focus();
+    DB.inc.push({ id: DB.n++, casa: $('iCasa').value, sala: $('iSala').value.trim() || 'General', t: tx, pri: $('iPri').value, est: 'Abierta', prov: $('iProv').value, f: dkey(HOY), coste: +$('iCoste').value || 0 });
+    guardar(); cerrar(); toast('Incidencia guardada.'); return pintar();
+  }
+  if (d.crear) {
+    const c = casaDe(d.crear), nom = $('nNom').value.trim(); precioNueva(c);
+    if (!nom) return $('nNom').focus(); if (!$('nPrecio').dataset.ok) return;
+    const a = $('nA').value, b = $('nB').value, n = Math.round((desdeKey(b) - desdeKey(a)) / DIA), can = CANALES.find(x => x[0] === $('nCan').value);
+    DB.nuevas.push({ id: 'n' + DB.n++, casa: c.id, a, b, noches: n, huesped: nom, pais: '—', pax: +$('nPax').value || 2, canal: can[0], canalT: can[1], importe: +$('nPrecio').dataset.imp, pagado: 0.3 });
+    guardar(); cerrar(); toast('Reserva creada. Le enviamos la confirmación y el check-in online.'); S.v = 'calendario'; S.cal0 = mas(desdeKey(a), -3); return pintar();
+  }
+});
+document.addEventListener('input', (e) => { if (['nA', 'nB'].includes(e.target.id)) { const b = document.querySelector('[data-crear]'); if (b) precioNueva(casaDe(b.dataset.crear)); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+const q = new URLSearchParams(location.search); if (q.get('v') && VISTAS[q.get('v')]) S.v = q.get('v'); if (q.get('casa')) { S.v = 'casas'; S.casa = q.get('casa'); }
+pintar();
+</script>
+</body>
+</html>

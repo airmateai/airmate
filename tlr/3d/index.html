@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenerife Luxury Rentals · Panel de propiedades (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{--fondo:#f6f4f0;--papel:#fff;--tinta:#1d1f22;--gris:#6f7378;--linea:#e4e0d8;--arena:#b59a6a;
+        --libre:#5d8a5e;--ocupada:#2f5d7c;--llega:#b5832b;--limpieza:#9a5b4f;--airbnb:#c8605a;--directo:#2f5d7c;--wa:#5d8a5e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--tinta);background:var(--fondo);overflow:hidden}
+  h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.2px}
+  b{font-variant-numeric:lining-nums tabular-nums}
+  .app{display:grid;grid-template-columns:300px 1fr 380px;grid-template-rows:56px 1fr;height:100vh}
+  header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 22px;background:var(--papel);border-bottom:1px solid var(--linea)}
+  header h1{font-size:22px}
+  header .sub{color:var(--gris);font-size:12px}
+  header .der{margin-left:auto;display:flex;gap:22px;align-items:center;color:var(--gris);font-size:12px}
+  header .der b{color:var(--tinta);font-weight:600}
+  aside{background:var(--papel);overflow:auto}
+  .izq{border-right:1px solid var(--linea)}
+  .der-col{border-left:1px solid var(--linea)}
+  .bloque{padding:16px 18px;border-bottom:1px solid var(--linea)}
+  .eti{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--arena);font-weight:600;margin-bottom:10px}
+  .hoy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hoy div{border:1px solid var(--linea);padding:8px 10px}
+  .hoy b{display:block;font-size:20px;font-weight:600}
+  .hoy span{color:var(--gris);font-size:11px}
+  .prop{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--linea);cursor:pointer}
+  .prop:hover{background:#faf8f4}
+  .prop.sel{background:#f1ede5}
+  .prop .p{width:8px;height:8px}
+  .prop .n{font-weight:600}
+  .prop .z{color:var(--gris);font-size:11px;margin-top:2px}
+  .prop .o{text-align:right;font-size:11px;color:var(--gris)}
+  .prop .o b{display:block;color:var(--tinta);font-size:13px}
+  .zona{padding:10px 18px 4px;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gris)}
+  .centro{position:relative;overflow:hidden;background:#dfe8ee}
+  canvas{display:block}
+  .barra{position:absolute;left:16px;top:14px;display:flex;gap:6px}
+  .barra button{font:500 12px Inter;border:1px solid var(--linea);background:var(--papel);padding:7px 12px;cursor:pointer}
+  .barra button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .leyenda{position:absolute;left:16px;bottom:14px;background:rgba(255,255,255,.92);padding:9px 12px;display:flex;gap:14px;font-size:11px}
+  .leyenda i,.c i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0}
+  .rotulo{position:absolute;transform:translate(-50%,-100%);background:var(--papel);padding:5px 9px;font-size:11px;white-space:nowrap;cursor:pointer;border-left:3px solid;pointer-events:auto;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .rotulo small{display:block;color:var(--gris);font-size:10px}
+  .rotulo.sala{border-color:var(--arena);background:rgba(255,255,255,.94);cursor:default}
+  .rotulo.incid{background:#fff;font-weight:600;cursor:default;max-width:220px;white-space:normal}
+  .tabs{display:flex;border-bottom:1px solid var(--linea);background:var(--papel);position:sticky;top:0;z-index:2;overflow-x:auto}
+  .tabs button{flex:1;font:500 11px Inter;border:0;background:none;padding:12px 4px;cursor:pointer;color:var(--gris);border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--tinta);border-bottom-color:var(--tinta)}
+  .chip{display:inline-block;font-size:10px;border:1px solid;padding:1px 6px;margin-left:4px;white-space:nowrap;background:#fff}
+  .inc{border:1px solid var(--linea);border-left:3px solid;padding:9px 10px;margin-bottom:8px}
+  .inc .it{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:12px}
+  .c2{color:var(--gris);font-size:11px;margin-top:2px}
+  .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .acc button,.der2 button{font:500 11px Inter;border:1px solid var(--linea);background:#fff;padding:5px 8px;cursor:pointer}
+  .acc button:hover,.der2 button:hover{border-color:var(--tinta)}
+  .prev{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:12px}
+  .der2{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+  .fila{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:12px}
+  .fila.total{border-top:1.5px solid var(--tinta);border-bottom:0;font-size:14px;margin-top:4px}
+  .prim{margin-top:12px;width:100%;font:600 12px Inter;background:var(--tinta);color:#fff;border:0;padding:10px;cursor:pointer}
+  .prim:disabled{background:#e7e3dc;color:var(--gris);cursor:default}
+  .nueva{margin-top:10px;border:1px dashed #cfc9be;padding:10px}
+  .nueva summary{cursor:pointer;font-weight:600;font-size:12px}
+  .nueva label{display:block;font-size:11px;color:var(--gris);margin-top:8px}
+  .nueva input,.nueva select{display:block;width:100%;margin-top:3px;font:13px Inter;padding:7px;border:1px solid var(--linea);background:#fff}
+  .dos2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chk{display:block;font-size:12px;padding:5px 0}
+  .ayuda{position:absolute;right:16px;bottom:14px;color:#47525a;font-size:11px;background:rgba(255,255,255,.8);padding:6px 10px}
+  .ficha img{width:100%;height:170px;object-fit:cover;display:block}
+  .ficha h2{font-size:26px;line-height:1.1;margin-top:12px}
+  .ficha .z{color:var(--gris);margin-top:3px}
+  .datos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .datos div{border:1px solid var(--linea);padding:6px 8px;font-size:11px;color:var(--gris)}
+  .datos b{display:block;color:var(--tinta);font-size:13px}
+  .estado{margin-top:12px;padding:10px 12px;border-left:3px solid;background:#faf8f4}
+  .estado b{font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpis div{border:1px solid var(--linea);padding:8px 10px;font-size:11px;color:var(--gris)}
+  .kpis b{display:block;font-size:17px;font-weight:600;color:var(--tinta)}
+  .mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .mes h3{font-size:18px}
+  .mes button{border:1px solid var(--linea);background:var(--papel);width:26px;height:26px;cursor:pointer}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .cal .d{font-size:10px;color:var(--gris);text-align:center;padding-bottom:3px}
+  .cal .c{height:34px;background:#f4f1eb;position:relative;font-size:10px;padding:3px 4px;color:var(--gris)}
+  .cal .c.v{background:transparent}
+  .cal .c.sd{background:repeating-linear-gradient(135deg,#f4f1eb 0 4px,#ebe7df 4px 8px);color:#b8b2a8}
+  .cal .c.hoyc{outline:1.5px solid var(--tinta)}
+  .cal .c .r{position:absolute;left:0;right:0;bottom:3px;height:9px}
+  .cal .c .r.ini{left:50%}
+  .cal .c .r.fin{right:50%}
+  .reservas{margin-top:4px}
+  .res{display:grid;grid-template-columns:4px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:12px}
+  .res .c2{color:var(--gris);font-size:11px}
+  .res .imp{text-align:right;font-weight:600}
+  .nota{font-size:11px;color:var(--gris);line-height:1.5}
+  .c{font-size:11px;color:var(--gris);display:flex;gap:12px;margin-top:8px}
+  [hidden]{display:none!important}
+  .tablero{position:fixed;left:0;right:0;top:56px;bottom:0;background:var(--fondo);overflow:auto;z-index:20;font-size:16px}
+  .tb-cab{position:sticky;top:0;z-index:2;background:var(--papel);border-bottom:1px solid var(--linea);padding:16px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .tb-dia{display:flex;align-items:center;gap:6px}
+  .tb-dia h2{font-size:30px;min-width:290px;text-align:center}
+  .tb-dia h2::first-letter{text-transform:uppercase}
+  .tb-flecha{width:46px;height:46px;border:1px solid var(--linea);background:#fff;font:400 24px Inter;cursor:pointer;color:var(--tinta)}
+  .tb-flecha:hover{border-color:var(--tinta)}
+  .tb-btn{font:600 16px Inter;padding:0 22px;height:50px;border:1px solid var(--tinta);background:#fff;color:var(--tinta);cursor:pointer}
+  .tb-btn:hover{background:#f4f1eb}
+  .tb-btn.tbp{background:var(--tinta);color:#fff}
+  .tb-btn.tbp:hover{background:#000}
+  .tb-der{margin-left:auto;display:flex;gap:10px}
+  .tb-quien{padding:14px 28px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--gris)}
+  .tb-quien button{font:600 15px Inter;height:44px;padding:0 18px;border:1px solid var(--linea);background:#fff;cursor:pointer;color:var(--tinta);border-top:4px solid var(--linea)}
+  .tb-quien button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .tb-ayuda{padding:10px 28px 0;font-size:16px;color:#4a4d51}
+  .tb-ayuda b{color:var(--tinta)}
+  .tb-cols{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:16px;padding:16px 28px 40px}
+  .tb-col{background:#efebe4;min-height:300px}
+  .tb-col h3{font:600 20px Inter;padding:14px 16px 12px;border-top:6px solid;display:flex;justify-content:space-between;align-items:baseline;background:#fff}
+  .tb-col h3 span{font-size:15px;color:var(--gris);font-weight:500}
+  .tb-col .vacio{padding:18px 16px;color:#8f887d;font-size:15px}
+  .tarj{background:#fff;margin:12px;border:1px solid #e1dcd3;border-left:6px solid #c9c2b6}
+  .tarj.urg{border-left-color:#b5452f}
+  .tarj .arriba{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 12px 0}
+  .tarj img{width:76px;height:76px;object-fit:cover;display:block}
+  .tarj .tipo{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .tarj .nom2{font-size:20px;font-weight:700;line-height:1.15;margin:2px 0 4px}
+  .tarj .lin{font-size:16px;color:#2c2f33;line-height:1.4}
+  .tarj .lin.urg{color:#b5452f;font-weight:700}
+  .tarj .quien{font-size:15px;color:#4a4d51;padding:8px 12px 0}
+  .tarj .quien b{color:var(--tinta)}
+  .tarj .accion{display:block;width:calc(100% - 24px);margin:12px;height:54px;font:700 17px Inter;border:0;cursor:pointer;color:#fff}
+  .tarj .hecho{padding:10px 12px 14px;font-size:16px;color:#3f6b40;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .tarj .hecho button{font:500 14px Inter;border:0;background:none;color:var(--gris);text-decoration:underline;cursor:pointer}
+  .tb-prog{padding:0 28px;margin-top:14px}
+  .tb-prog .bar{height:10px;background:#e4dfd6}
+  .tb-prog .bar i{display:block;height:10px;background:var(--libre);transition:width .4s}
+  .tb-prog p{font-size:16px;margin-top:6px;color:#2c2f33}
+  .volver{position:absolute;right:16px;top:14px;z-index:3}
+  @media (max-width:1500px){header .sub{display:none}}
+  .modo{display:flex;margin-left:14px;border:1px solid var(--tinta);height:42px}
+  .modo button{font:600 13px Inter;border:0;background:var(--papel);padding:0 18px;cursor:pointer;color:var(--tinta);text-align:left;line-height:1.15}
+  .modo button+button{border-left:1px solid var(--tinta)}
+  .modo button small{display:block;font:400 10px Inter;color:var(--gris);margin-top:2px}
+  .modo button:hover{background:#f4f1eb}
+  .modo button.on{background:var(--tinta);color:#fff}
+  .modo button.on small{color:#c9c4ba}
+  .opsbar{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+  .opsbar>*{pointer-events:auto}
+  .opsbar .grupo{display:flex;align-items:center;background:var(--papel);border:1px solid var(--linea);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .opsbar button{font:500 12px Inter;border:0;background:transparent;padding:8px 12px;cursor:pointer;color:var(--tinta)}
+  .opsbar button:hover{background:#f4f1eb}
+  .opsbar .dia{padding:0 8px;font-weight:600;min-width:178px;text-align:center}
+  .opsbar .dia::first-letter{text-transform:uppercase}
+  .opsbar .reloj{font:600 22px 'Cormorant Garamond',serif;padding:0 12px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums lining-nums;border-left:1px solid var(--linea);border-right:1px solid var(--linea)}
+  .opsbar .prim2{background:var(--tinta);color:#fff;border:1px solid var(--tinta);font:600 14px Inter;padding:12px 20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .opsbar .play{font:600 14px Inter!important;padding:12px 18px!important}
+  .opsbar .grupo{min-height:44px}
+  .opsbar .prim2:hover{background:#000}
+  .opsbar .prim2.hecho{background:var(--papel);color:var(--tinta);border-color:var(--linea)}
+  .tl{position:absolute;left:16px;right:16px;bottom:14px;background:rgba(255,255,255,.97);border:1px solid var(--linea);padding:8px 12px 10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .tl .cab{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--arena);font-weight:600;margin-bottom:4px}
+  .tl .cab span:last-child{color:var(--gris);letter-spacing:.3px;text-transform:none;font-weight:400}
+  .tl .horas{position:relative;height:15px;margin-left:142px;font-size:10px;color:var(--gris);cursor:pointer}
+  .tl .horas span{position:absolute;transform:translateX(-50%)}
+  .tl .f{display:flex;align-items:center;height:23px}
+  .tl .nom{width:142px;font-size:11px;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+  .tl .nom i{width:8px;height:8px;flex-shrink:0}
+  .tl .nom small{color:var(--gris);font-size:10px}
+  .tl .pista{position:relative;flex:1;height:17px;background:#f6f3ee;cursor:pointer}
+  .tl .pista .marca{position:absolute;top:0;bottom:0;width:1px;background:#e4dfd6}
+  .tl .blq{position:absolute;top:0;bottom:0;font-size:10px;color:#fff;padding:2px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transform-origin:left;animation:crece .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .tl .blq.viaje{top:7px;bottom:7px;padding:0;background:repeating-linear-gradient(90deg,#b3b0aa 0 5px,transparent 5px 8px)!important}
+  .tl .blq.tarde{box-shadow:inset 0 0 0 2px #b5452f}
+  .tl .blq.hueco{background:transparent!important;color:var(--tinta);border:1px dashed #b9b2a6;animation:none}
+  .tl .blq.ent,.tl .blq.sal{width:2px!important;padding:0;top:-3px;bottom:-3px;animation:none}
+  @keyframes crece{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+  .tl .ahora{position:absolute;top:13px;bottom:6px;width:1px;background:var(--tinta);pointer-events:none;transition:left .25s linear}
+  .tl .ahora b{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;font-size:10px;font-weight:600;padding:1px 5px}
+  .hoy.hoy4{grid-template-columns:repeat(4,1fr)}
+  .hoy.hoy4 b{font-size:18px}
+  .op .z{line-height:1.45}
+  .etapas{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:7px}
+  .etapas i{height:3px;background:#e7e3dc;display:block}
+  .etapas i.ok{background:var(--tinta)}
+  .etapas i.act{background:var(--llega);animation:late 1.4s ease-in-out infinite}
+  @keyframes late{50%{opacity:.35}}
+  .etapas span{font-size:9px;color:#a29b90;margin-top:2px;display:block}
+  .barrita{height:3px;background:#eee8de;margin-top:6px}
+  .barrita i{display:block;height:3px;background:var(--llega);transition:width .25s linear}
+  .feed .ev{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:12px;line-height:1.45}
+  .feed .ev time{color:var(--gris);font-variant-numeric:tabular-nums;font-size:11px;padding-top:1px}
+  .feed .ev.nuevo{animation:aviso 1.6s ease}
+  @keyframes aviso{0%{background:#f1e6cf;transform:translateX(6px)}25%{transform:none}100%{background:transparent}}
+  .alerta{border:1px solid #e3c9c0;border-left:3px solid #b5452f;background:#fcf8f6;padding:10px 11px;margin-bottom:8px;font-size:12px;line-height:1.45}
+  .alerta.ok{border-color:#cfdccf;border-left-color:var(--libre);background:#f7faf6}
+  .alerta.info{border-color:var(--linea);border-left-color:var(--arena);background:#fbf9f5}
+  .alerta button{margin-top:8px;font:600 11px Inter;border:1px solid var(--tinta);background:var(--tinta);color:#fff;padding:6px 10px;cursor:pointer}
+  .filtro{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--gris);margin-bottom:6px}
+  .filtro button{border:0;background:none;cursor:pointer;color:var(--tinta);font:500 11px Inter;text-decoration:underline}
+  .eqsel{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .eqsel button{font:500 11px Inter;border:1px solid var(--linea);background:#fff;padding:6px 2px;cursor:pointer;border-top:3px solid}
+  .eqsel button.on{background:var(--tinta);color:#fff}
+  .movil{width:262px;margin:12px auto 4px;border:9px solid #1d1f22;border-radius:36px;height:528px;overflow:hidden;background:#fbfaf7;display:flex;flex-direction:column;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+  .movil .mt{display:flex;justify-content:space-between;padding:9px 18px 4px;font-size:11px;font-weight:600}
+  .movil .mc{padding:8px 16px 12px;border-bottom:1px solid var(--linea)}
+  .movil .mc small{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--arena);font-weight:600}
+  .movil .mc h3{font-size:21px;line-height:1.1;margin:3px 0 2px}
+  .movil .mc p{font-size:11px;color:var(--gris)}
+  .movil .mb{flex:1;overflow:auto;padding:8px 16px}
+  .movil .ml{display:grid;grid-template-columns:38px 1fr auto;gap:6px;font-size:11px;padding:6px 0;border-bottom:1px solid #efebe4;align-items:center}
+  .movil .ml time{color:var(--gris);font-variant-numeric:tabular-nums}
+  .movil .ml.hecho{color:#a29b90}
+  .movil .ml.ahora b{color:var(--llega)}
+  .movil .chk2{display:flex;gap:7px;font-size:11px;padding:3px 0;align-items:center}
+  .movil .chk2 i{width:12px;height:12px;border:1px solid #bdb5a8;flex-shrink:0;display:grid;place-items:center;font-size:9px;font-style:normal}
+  .movil .chk2.si i{background:var(--libre);border-color:var(--libre);color:#fff}
+  .movil .chk2.si{color:#8f887d}
+  .movil details{margin-top:8px;border:1px dashed #cfc9be;padding:7px}
+  .movil summary{font-size:11px;font-weight:600;cursor:pointer}
+  .movil select,.movil input{width:100%;margin-top:5px;font:11px Inter;padding:6px;border:1px solid var(--linea);background:#fff}
+  .movil .mbtn{width:100%;margin-top:6px;font:600 11px Inter;background:var(--tinta);color:#fff;border:0;padding:8px;cursor:pointer}
+  .rotulo.van{font-size:10px;padding:3px 7px;border-left-width:3px;cursor:default;pointer-events:none}
+  .rotulo.van small{font-size:9px}
+  .rotulo.base{border-color:#8a8a8a;cursor:default;pointer-events:none}
+  /* Dentro del sistema de gestión: solo la maqueta en grande + ficha de la casa pulsada */
+  body.embed .app{grid-template-columns:1fr 0;grid-template-rows:1fr}
+  body.embed .app.consel{grid-template-columns:1fr 400px}
+  body.embed header,body.embed .izq{display:none}
+  body.embed .der-col{overflow:auto}
+  body.embed .ayuda{bottom:56px}
+</style>
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');</script>
+<div class="app">
+  <header>
+    <h1>Tenerife Luxury Rentals</h1>
+    <span class="sub">Panel de propiedades · Abama · Costa Adeje · La Caleta</span>
+    <nav class="modo"><button data-m="ops">Operaciones del día<small>limpiezas, equipos y rutas</small></button><button data-m="prop" class="on">Propiedades<small>reservas, mantenimiento, propietarios</small></button></nav>
+    <div class="der">
+      <span>Ocupación próximos 90 días <b id="occTotal">–</b></span>
+      <span>Ingresos estimados 90 días <b id="ingTotal">–</b></span>
+      <span>Hoy <b id="fechaHoy"></b></span>
+    </div>
+  </header>
+
+  <aside class="izq">
+    <div id="izqProp">
+    <div class="bloque">
+      <div class="eti">Hoy</div>
+      <div class="hoy">
+        <div><b id="nLlegadas">0</b><span>entradas 7 días</span></div>
+        <div><b id="nSalidas">0</b><span>salidas 7 días</span></div>
+        <div><b id="nLimpiezas">0</b><span id="nLimpiezasT">limpiezas</span></div>
+      </div>
+    </div>
+    <div id="lista"></div>
+    </div>
+    <div id="opsIzq" hidden></div>
+  </aside>
+
+  <main class="centro" id="centro">
+    <div class="barra">
+      <button id="bTodas" class="on">Todas las propiedades</button>
+      <button id="bInterior" style="display:none">Ver interior</button>
+      <button id="bGirar">Girar</button>
+    </div>
+    <div id="rotulos"></div>
+    <div class="opsbar" id="opsbar" hidden>
+      <div class="grupo"><button data-o="diaPrev" title="Día anterior con movimiento">‹</button><span class="dia" id="opsDia"></span><button data-o="diaNext" title="Día siguiente con movimiento">›</button></div>
+      <button class="prim2" data-o="plan" id="opsPlan">Organizar el día</button>
+      <div class="grupo"><button data-o="play" id="opsPlay" class="play">▶ Ver el día</button><span class="reloj" id="opsReloj">08:00</span><button data-o="vel" id="opsVel">Normal</button></div>
+    </div>
+    <div class="tl" id="tl" hidden></div>
+    <button class="prim2 volver" id="volverTablero" hidden style="font:600 14px Inter;padding:12px 18px;background:var(--tinta);color:#fff;border:0;cursor:pointer">Volver al tablero</button>
+    <div class="leyenda">
+      <span><i style="background:var(--libre)"></i>Libre</span>
+      <span><i style="background:var(--ocupada)"></i>Ocupada</span>
+      <span><i style="background:var(--llega)"></i>Entra mañana</span>
+      <span><i style="background:#9aa0a4"></i>No disponible</span>
+    </div>
+    <div class="ayuda">Arrastra para girar · rueda para acercar · pulsa una villa</div>
+  </main>
+
+  <aside class="der-col" id="ficha"></aside>
+</div>
+<div class="tablero" id="tablero" hidden></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ───────── Datos ───────── */
+const MEDIA = 'img/';
+const HOY = new Date(2026, 11, 14);
+const PROPS = [
+  { id:'palm', nombre:'Villa Palm', zona:'Abama', tipo:'Villa', hab:4, banos:4, pax:8, m2:1450, desde:913, min:5,
+    foto:'villa-palm-abama-54ce205ca5f294436aba3d314e99011e-1920', pos:[-58,0,-8], rot:0.15 },
+  { id:'luma', nombre:'Villa Luma', zona:'Abama', tipo:'Villa', hab:4, banos:5, pax:8, m2:772, desde:985, min:5,
+    foto:'villa-luma-abama-d31e62bf2a922ab4fa810c5a6dfce2df-1920', pos:[-22,0,-22], rot:-0.05 },
+  { id:'sansan', nombre:'Villa San San', zona:'Abama', tipo:'Villa', hab:4, banos:4, pax:8, m2:650, desde:850, min:5,
+    foto:'villa-san-san-abama-95fff4e2f4f7356cd75f36501cac36bf-1920', pos:[-40,0,30], rot:0.1 },
+  { id:'siam', nombre:'Villa Siam Blue 1', zona:'Costa Adeje', tipo:'Villa', hab:3, banos:3, pax:6, m2:600, desde:958, min:5,
+    foto:'villa-siam-blue-1-costa-adeje-68cb9ac96a74fbc77de78e44dc09b3e3-1920', pos:[22,0,-20], rot:-0.1 },
+  { id:'reina', nombre:'Villa La Reina', zona:'Costa Adeje', tipo:'Villa', hab:6, banos:6, pax:12, m2:310, desde:1100, min:5,
+    foto:'villa-la-reina-costa-adeje-05340cd4bbe8784b568af523af540716-1920', pos:[56,0,-6], rot:0.12 },
+  { id:'apto', nombre:'Seafront Apartment', zona:'La Caleta', tipo:'Apartamento', hab:2, banos:1, pax:4, m2:85, desde:240, min:4,
+    foto:'seafront-apartment-la-caleta-55f9a17f1b2c955563be87ee7f707f03-1920', pos:[30,0,34], rot:0, edificio:true },
+  { id:'pent', nombre:'Seafront Penthouse', zona:'La Caleta', tipo:'Ático', hab:3, banos:2, pax:5, m2:200, desde:416, min:5,
+    foto:'seafront-penthouse-la-caleta-7e05dea2cf6409b149cfc371da6667e7-1920', pos:[30,0,34], rot:0, edificio:true, atico:true },
+];
+const COL = { libre:'#5d8a5e', ocupada:'#2f5d7c', bloqueada:'#9aa0a4', llega:'#b5832b', limpieza:'#9a5b4f' };
+const CANAL = { Reserva:'#2f5d7c' };
+const TXT = { libre:'Libre', ocupada:'Ocupada', bloqueada:'No disponible', llega:'Entra mañana', limpieza:'Salida hoy · limpieza' };
+
+/* Disponibilidad REAL leída de su web (www.tenerifeluxuryrentals.com) el 14-dic-2026.
+   Solo días ocupados / libres / no disponibles: sin datos de huéspedes ni importes. */
+const DISPO = {"consultado":"14-dic-2026","dias":{"apto":[["12-14",1],["12-15",1],["12-16",1],["12-17",1],["12-18",1],["12-19",1],["12-20",1],["12-21",1],["12-22",2],["12-23",2],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",2],["01-03",1],["01-04",1],["01-05",1],["01-06",1],["01-07",1],["01-08",1],["01-09",1],["01-10",2],["01-11",2],["01-12",1],["01-13",1],["01-14",1],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",1],["01-20",1],["01-21",1],["01-22",1],["01-23",1],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",1],["01-31",1],["02-01",1],["02-02",2],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",1],["02-14",2],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",1],["02-21",1],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",2],["03-01",2],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",2],["03-07",1],["03-08",1],["03-09",1],["03-10",1],["03-11",1],["03-12",1],["03-13",2],["03-14",2],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",2],["03-27",1],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",2],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",2],["04-15",1],["04-16",1],["04-17",1],["04-18",1],["04-19",1],["04-20",1],["04-21",1],["04-22",1],["04-23",1],["04-24",1],["04-25",1],["04-26",2],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"pent":[["12-14",1],["12-15",1],["12-16",1],["12-17",1],["12-18",1],["12-19",1],["12-20",1],["12-21",1],["12-22",2],["12-23",2],["12-24",2],["12-25",2],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",2],["01-03",0],["01-04",0],["01-05",0],["01-06",2],["01-07",1],["01-08",1],["01-09",1],["01-10",1],["01-11",1],["01-12",1],["01-13",1],["01-14",2],["01-15",0],["01-16",0],["01-17",0],["01-18",0],["01-19",0],["01-20",0],["01-21",0],["01-22",0],["01-23",2],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",2],["01-31",2],["02-01",1],["02-02",1],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",1],["02-14",1],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",1],["02-21",1],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",1],["03-02",1],["03-03",1],["03-04",1],["03-05",2],["03-06",2],["03-07",2],["03-08",2],["03-09",1],["03-10",1],["03-11",1],["03-12",1],["03-13",1],["03-14",1],["03-15",1],["03-16",2],["03-17",2],["03-18",2],["03-19",2],["03-20",1],["03-21",1],["03-22",1],["03-23",1],["03-24",1],["03-25",1],["03-26",1],["03-27",2],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",1],["04-02",1],["04-03",1],["04-04",2],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",2],["04-18",1],["04-19",1],["04-20",1],["04-21",1],["04-22",1],["04-23",1],["04-24",1],["04-25",2],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",2]],"palm":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",1],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",2],["01-02",2],["01-03",2],["01-04",0],["01-05",0],["01-06",0],["01-07",0],["01-08",0],["01-09",0],["01-10",0],["01-11",0],["01-12",2],["01-13",2],["01-14",2],["01-15",2],["01-16",2],["01-17",2],["01-18",2],["01-19",2],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",0],["01-26",0],["01-27",0],["01-28",0],["01-29",0],["01-30",0],["01-31",0],["02-01",0],["02-02",0],["02-03",0],["02-04",2],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",1],["02-13",2],["02-14",2],["02-15",0],["02-16",0],["02-17",0],["02-18",0],["02-19",0],["02-20",0],["02-21",2],["02-22",1],["02-23",1],["02-24",1],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",2],["03-02",2],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",2],["03-14",1],["03-15",1],["03-16",1],["03-17",1],["03-18",1],["03-19",1],["03-20",2],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"luma":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",1],["12-24",1],["12-25",1],["12-26",1],["12-27",1],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",2],["01-02",1],["01-03",1],["01-04",1],["01-05",1],["01-06",1],["01-07",1],["01-08",1],["01-09",1],["01-10",1],["01-11",1],["01-12",1],["01-13",2],["01-14",2],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",1],["01-20",1],["01-21",1],["01-22",1],["01-23",1],["01-24",1],["01-25",1],["01-26",1],["01-27",1],["01-28",1],["01-29",1],["01-30",1],["01-31",1],["02-01",1],["02-02",1],["02-03",1],["02-04",1],["02-05",1],["02-06",1],["02-07",1],["02-08",1],["02-09",1],["02-10",1],["02-11",1],["02-12",2],["02-13",1],["02-14",1],["02-15",1],["02-16",1],["02-17",1],["02-18",1],["02-19",1],["02-20",2],["02-21",2],["02-22",0],["02-23",0],["02-24",0],["02-25",0],["02-26",0],["02-27",0],["02-28",0],["03-01",0],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"siam":[["12-14",1],["12-15",2],["12-16",2],["12-17",2],["12-18",0],["12-19",0],["12-20",0],["12-21",0],["12-22",0],["12-23",0],["12-24",0],["12-25",0],["12-26",0],["12-27",2],["12-28",1],["12-29",1],["12-30",1],["12-31",1],["01-01",1],["01-02",1],["01-03",2],["01-04",2],["01-05",2],["01-06",2],["01-07",2],["01-08",2],["01-09",2],["01-10",2],["01-11",2],["01-12",2],["01-13",2],["01-14",2],["01-15",2],["01-16",2],["01-17",2],["01-18",2],["01-19",2],["01-20",2],["01-21",2],["01-22",2],["01-23",2],["01-24",2],["01-25",2],["01-26",2],["01-27",2],["01-28",2],["01-29",2],["01-30",2],["01-31",2],["02-01",2],["02-02",2],["02-03",2],["02-04",2],["02-05",2],["02-06",2],["02-07",2],["02-08",2],["02-09",2],["02-10",2],["02-11",2],["02-12",2],["02-13",2],["02-14",2],["02-15",2],["02-16",2],["02-17",2],["02-18",2],["02-19",2],["02-20",2],["02-21",2],["02-22",2],["02-23",2],["02-24",2],["02-25",2],["02-26",2],["02-27",2],["02-28",2],["03-01",2],["03-02",2],["03-03",2],["03-04",2],["03-05",2],["03-06",2],["03-07",2],["03-08",2],["03-09",2],["03-10",2],["03-11",2],["03-12",2],["03-13",2],["03-14",2],["03-15",2],["03-16",2],["03-17",2],["03-18",2],["03-19",2],["03-20",2],["03-21",2],["03-22",2],["03-23",2],["03-24",2],["03-25",2],["03-26",2],["03-27",2],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]],"sansan":[["12-14",0],["12-15",0],["12-16",0],["12-17",0],["12-18",0],["12-19",0],["12-20",0],["12-21",2],["12-22",2],["12-23",2],["12-24",2],["12-25",2],["12-26",2],["12-27",2],["12-28",2],["12-29",2],["12-30",2],["12-31",2],["01-01",2],["01-02",2],["01-03",2],["01-04",2],["01-05",2],["01-06",2],["01-07",2],["01-08",2],["01-09",2],["01-10",0],["01-11",0],["01-12",0],["01-13",0],["01-14",2],["01-15",1],["01-16",1],["01-17",1],["01-18",1],["01-19",2],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",2],["01-26",2],["01-27",2],["01-28",2],["01-29",2],["01-30",2],["01-31",2],["02-01",2],["02-02",0],["02-03",0],["02-04",0],["02-05",0],["02-06",0],["02-07",2],["02-08",2],["02-09",2],["02-10",2],["02-11",2],["02-12",2],["02-13",2],["02-14",2],["02-15",2],["02-16",2],["02-17",2],["02-18",2],["02-19",2],["02-20",2],["02-21",2],["02-22",2],["02-23",2],["02-24",2],["02-25",1],["02-26",1],["02-27",1],["02-28",1],["03-01",1],["03-02",1],["03-03",2],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",2],["03-26",1],["03-27",1],["03-28",1],["03-29",1],["03-30",1],["03-31",1],["04-01",1],["04-02",2],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",2],["04-10",1],["04-11",1],["04-12",1],["04-13",1],["04-14",1],["04-15",1],["04-16",1],["04-17",2],["04-18",0],["04-19",0],["04-20",0],["04-21",2],["04-22",2],["04-23",2],["04-24",2],["04-25",2],["04-26",2],["04-27",2],["04-28",0],["04-29",0],["04-30",0]],"reina":[["12-14",2],["12-15",2],["12-16",2],["12-17",2],["12-18",2],["12-19",2],["12-20",0],["12-21",0],["12-22",0],["12-23",0],["12-24",0],["12-25",0],["12-26",0],["12-27",0],["12-28",0],["12-29",0],["12-30",0],["12-31",0],["01-01",0],["01-02",0],["01-03",0],["01-04",0],["01-05",0],["01-06",0],["01-07",0],["01-08",0],["01-09",0],["01-10",0],["01-11",0],["01-12",0],["01-13",0],["01-14",0],["01-15",0],["01-16",0],["01-17",0],["01-18",0],["01-19",0],["01-20",0],["01-21",0],["01-22",0],["01-23",0],["01-24",0],["01-25",0],["01-26",0],["01-27",0],["01-28",0],["01-29",0],["01-30",0],["01-31",0],["02-01",0],["02-02",0],["02-03",0],["02-04",0],["02-05",0],["02-06",0],["02-07",0],["02-08",0],["02-09",0],["02-10",0],["02-11",0],["02-12",0],["02-13",0],["02-14",0],["02-15",0],["02-16",0],["02-17",0],["02-18",0],["02-19",0],["02-20",0],["02-21",0],["02-22",0],["02-23",0],["02-24",0],["02-25",0],["02-26",0],["02-27",0],["02-28",0],["03-01",0],["03-02",0],["03-03",0],["03-04",0],["03-05",0],["03-06",0],["03-07",0],["03-08",0],["03-09",0],["03-10",0],["03-11",0],["03-12",0],["03-13",0],["03-14",0],["03-15",0],["03-16",0],["03-17",0],["03-18",0],["03-19",0],["03-20",0],["03-21",0],["03-22",0],["03-23",0],["03-24",0],["03-25",0],["03-26",0],["03-27",0],["03-28",0],["03-29",0],["03-30",0],["03-31",0],["04-01",0],["04-02",0],["04-03",0],["04-04",0],["04-05",0],["04-06",0],["04-07",0],["04-08",0],["04-09",0],["04-10",0],["04-11",0],["04-12",0],["04-13",0],["04-14",0],["04-15",0],["04-16",0],["04-17",0],["04-18",0],["04-19",0],["04-20",0],["04-21",0],["04-22",0],["04-23",0],["04-24",0],["04-25",0],["04-26",0],["04-27",0],["04-28",0],["04-29",0],["04-30",0]]}};
+const pf = (s) => { const [m, dd] = s.split('-').map(Number); return new Date(m === 12 ? 2026 : 2027, m - 1, dd); };
+const clave = (f) => f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
+const factor = (f) => { const m = f.getMonth(), dd = f.getDate();
+  if ((m === 11 && dd >= 20) || (m === 0 && dd <= 6)) return 1.55; if (m === 11 || m === 1 || m === 2) return 1.15; return 1; };
+const FIN_DATOS = new Date(2027, 3, 30);
+for (const p of PROPS) {
+  p.dia = {}; for (const [s, c] of DISPO.dias[p.id]) p.dia[clave(pf(s))] = c;
+  p.reservas = []; let ini = null;
+  const dias = DISPO.dias[p.id].map(([s, c]) => [pf(s), c]);
+  dias.push([new Date(2027, 4, 1), 0]);
+  for (const [f, c] of dias) {
+    if (c === 1 && !ini) ini = f;
+    if (c !== 1 && ini) {
+      const noches = Math.round((f - ini) / 864e5); let imp = 0;
+      for (let x = new Date(ini); x < f; x.setDate(x.getDate() + 1)) imp += p.desde * factor(x);
+      p.reservas.push({ a: ini, b: f, canal: 'Reserva', pax: null, enCurso: mismoDia0(ini, HOY), nombre: (mismoDia0(ini, HOY) ? 'Estancia en curso' : 'Reserva') + ' · ' + noches + ' noches', noches, imp: Math.round(imp / 10) * 10 });
+      ini = null;
+    }
+  }
+}
+function mismoDia0(x, y) { return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
+const mismoDia = mismoDia0;
+function estado(p) {
+  const c = p.dia[clave(HOY)], m = p.dia[clave(new Date(HOY.getTime() + 864e5))];
+  if (c === 1) return 'ocupada';
+  if (m === 1) return 'llega';
+  return c === 2 ? 'bloqueada' : 'libre';
+}
+function ocupacionRango(p, desde, dias) {
+  let n = 0, k = 0, ing = 0;
+  for (let i = 0; i < dias; i++) { const f = new Date(desde.getTime() + i * 864e5), c = p.dia[clave(f)];
+    if (c === undefined) continue; k++; if (c === 1) { n++; ing += p.desde * factor(f); } }
+  return { pct: k ? Math.round(n / k * 100) : 0, noches: n, conocidos: k, ing: Math.round(ing), adr: n ? Math.round(ing / n) : 0 };
+}
+function ocupacionMes(p, y, m) { const ini = new Date(y, m, 1); return ocupacionRango(p, ini, new Date(y, m + 1, 0).getDate()); }
+const ocup90 = (p) => ocupacionRango(p, HOY, 90);
+const eur = (n) => n.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+const fcorta = (f) => f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+
+/* ───────── Escena 3D ───────── */
+const centro = document.getElementById('centro');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+centro.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9ecec');
+scene.fog = new THREE.Fog('#e9ecec', 190, 420);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 18; controls.maxDistance = 260;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#d8d2c6', 0.45));
+const sol = new THREE.DirectionalLight('#fff6ea', 2.1);
+sol.position.set(-80, 120, 60); sol.castShadow = true;
+sol.shadow.mapSize.set(4096, 4096);
+Object.assign(sol.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 400 });
+sol.shadow.bias = -0.0004; sol.shadow.radius = 4; scene.add(sol);
+
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+const MAT = {
+  blanco: M('#f7f6f2', { roughness: 0.75 }), beige: M('#e9e1d2', { roughness: 0.8 }), crema: M('#ecdfc4', { roughness: 0.8 }),
+  vidrio: M('#a9c3cf', { roughness: 0.04, metalness: 0.6, transparent: true, opacity: 0.45, envMapIntensity: 1.4 }),
+  vidrioOsc: M('#33464f', { roughness: 0.05, metalness: 0.7, envMapIntensity: 1.3 }),
+  agua: M('#5ec3d6', { roughness: 0.04, metalness: 0.25, transparent: true, opacity: 0.92, envMapIntensity: 1.2 }),
+  aguaOsc: M('#2f8ea3', { roughness: 0.04, metalness: 0.25, transparent: true, opacity: 0.94, envMapIntensity: 1.2 }),
+  piedra: M('#bdb6ab'), piedraOsc: M('#5d5a56'), cesped: M('#a2b886', { roughness: 1 }), cespedArt: M('#aac38a', { roughness: 1 }),
+  picon: M('#b39a8a', { roughness: 1 }), grava: M('#dcd5c9', { roughness: 1 }), roca: M('#a59c93', { flatShading: true, roughness: 1 }),
+  madera: M('#b58d66'), maderaOsc: M('#7b5a40'), tronco: M('#9b8a74'), hoja: M('#6f8e57', { side: THREE.DoubleSide, roughness: 0.9 }),
+  terreno: M('#e6e2da', { roughness: 1 }), arena: M('#e8dcc4', { roughness: 1 }), mar: M('#8dbccd', { roughness: 0.55, metalness: 0.05 }),
+  negro: M('#2b2b2b'), toldo: M('#4a3c33'), tumbona: M('#fdfcfa'), base: M('#f4f2ee', { roughness: 0.9 }),
+};
+function caja(g, w, h, dd, x, y, z, mat, sombra = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat);
+  m.position.set(x, y + h / 2, z); m.castShadow = sombra; m.receiveShadow = true; g.add(m); return m;
+}
+function hojaPalmera() {
+  const geo = new THREE.PlaneGeometry(1, 3.6, 4, 10); const pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i) + 1.8; const u = y / 3.6;
+    pa.setX(i, x * 0.75 * Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.05)));
+    pa.setY(i, y); pa.setZ(i, -1.4 * u * u - Math.abs(x) * 0.25); }
+  geo.computeVertexNormals(); return geo;
+}
+const GEO_HOJA = hojaPalmera();
+function palmera(g, x, z, h = 7) {
+  const p = new THREE.Group(); const incl = (Math.random() - 0.5) * 0.14;
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, h, 8), MAT.tronco);
+  t.position.y = h / 2; t.castShadow = true; p.add(t); p.rotation.z = incl;
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const piv = new THREE.Group(); piv.position.y = h; piv.rotation.y = i / n * Math.PI * 2 + Math.random() * 0.3;
+    const hoja = new THREE.Mesh(GEO_HOJA, MAT.hoja); hoja.rotation.x = -Math.PI / 2 + 0.25 + Math.random() * 0.35;
+    hoja.castShadow = true; piv.add(hoja); p.add(piv);
+  }
+  p.position.set(x, 0, z); g.add(p);
+}
+function arbusto(g, x, z, r = 0.9) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), MAT.arbusto || (MAT.arbusto = M('#88a36c', { roughness: 1 }))); m.scale.y = 0.75;
+  m.position.set(x, r * 0.6, z); m.castShadow = true; g.add(m);
+}
+function tumbonas(g, n, x, y, z, paso = 1.3, dir = 'x') {
+  for (let i = 0; i < n; i++) {
+    const xx = dir === 'x' ? x + i * paso : x, zz = dir === 'z' ? z + i * paso : z;
+    caja(g, dir === 'x' ? 0.7 : 1.9, 0.35, dir === 'x' ? 1.9 : 0.7, xx, y, zz, MAT.tumbona);
+  }
+}
+function piscina(g, w, dd, x, y, z, borde = MAT.piedra, agua = MAT.agua, alto = 0.6) {
+  caja(g, w + 0.8, alto, dd + 0.8, x, y, z, borde);
+  const a = caja(g, w, 0.05, dd, x, y + alto - 0.04, z, agua, false); a.receiveShadow = false;
+}
+function barandaVidrio(g, w, dd, x, y, z) { caja(g, w, 1.1, dd, x, y, z, MAT.vidrio, false); }
+
+/* Cada villa replicada a partir de sus fotos */
+const CONSTR = {
+  palm(g) { // casa blanca en L, planta alta con gran vuelo, piscina larga elevada, césped y picón
+    caja(g, 34, 0.3, 30, 0, 0, 0, MAT.picon);
+    caja(g, 22, 0.32, 13, -2, 0, 4, MAT.cesped);
+    caja(g, 17, 3.4, 9, -3, 0.3, -7, MAT.blanco);
+    caja(g, 15.6, 2.6, 0.2, -3, 0.6, -2.45, MAT.vidrioOsc);
+    caja(g, 8, 3.4, 7, 8, 0.3, -4, MAT.blanco);
+    caja(g, 14, 3.0, 10, -1, 3.7, -8, MAT.blanco);
+    caja(g, 12, 2.3, 0.2, -1, 4.0, -2.9, MAT.vidrioOsc);
+    caja(g, 16, 0.35, 12.5, -1, 6.7, -7.2, MAT.blanco);
+    caja(g, 6, 0.2, 5, 8, 3.7, -4, MAT.grava);
+    caja(g, 10, 0.25, 7, -3, 3.7, 0.5, MAT.piedra);
+    piscina(g, 15, 3.6, 0, 0.3, 8.5, MAT.piedra, MAT.agua, 1.0);
+    caja(g, 17, 0.2, 3, 0, 0.3, 12.2, MAT.piedra);
+    tumbonas(g, 5, -6, 0.6, 3.2, 1.4);
+    palmera(g, -14, 6, 7.5); palmera(g, -15, -2, 8.5); palmera(g, 14, 9, 7); palmera(g, 13, -11, 8); palmera(g, -12, 12, 6.5);
+    arbusto(g, 10, 13); arbusto(g, -9, 13, 0.7); arbusto(g, 15, 2, 1.1); arbusto(g, -15, -10);
+  },
+  luma(g) { // fachada blanca escalonada, piscina desbordante oscura en terraza, jardín tropical
+    caja(g, 30, 0.3, 28, 0, 0, 0, MAT.cesped);
+    caja(g, 22, 3.2, 8, 0, 0.3, -1, MAT.blanco);
+    caja(g, 20, 2.6, 0.2, 0, 0.5, 3.05, MAT.vidrio);
+    caja(g, 3, 6.5, 8, -11.5, 0.3, -1, MAT.blanco);
+    caja(g, 3, 6.5, 8, 11.5, 0.3, -1, MAT.blanco);
+    piscina(g, 14, 2.6, -1, 3.5, 1.4, MAT.piedraOsc, MAT.aguaOsc, 0.7);
+    caja(g, 20, 0.2, 5, 0, 3.5, -5, MAT.piedra);
+    caja(g, 20, 3.0, 8, 0, 3.7, -8, MAT.blanco);
+    caja(g, 18, 2.4, 0.2, 0, 3.9, -3.95, MAT.vidrioOsc);
+    caja(g, 22, 0.4, 9.5, 0, 6.7, -7.6, MAT.blanco);
+    barandaVidrio(g, 18, 0.1, 0, 7.1, -3.2);
+    caja(g, 8, 2.6, 6, 3, 7.1, -9, MAT.blanco);
+    tumbonas(g, 3, 4, 3.6, -3.5, 1.2);
+    for (const [x, z, h] of [[-13, 7, 8], [-9, 9, 6.5], [-4, 11, 7.5], [6, 10, 6], [12, 8, 8.5], [14, 12, 6.5], [-14, -10, 7]]) palmera(g, x, z, h);
+    for (const [x, z] of [[-7, 6], [0, 7], [5, 6.5], [9, 11], [-11, 12]]) arbusto(g, x, z, 1.1);
+  },
+  sansan(g) { // dos plantas blanco/arena, piscina larga oscura, tarima, pérgola blanca, muro de piedra, muchas palmeras
+    caja(g, 32, 0.3, 28, 0, 0, 0, MAT.cesped);
+    caja(g, 32, 2.2, 1.2, 0, 0, 13.4, MAT.piedra);
+    caja(g, 15, 3.2, 9, -3, 0.3, -7, MAT.blanco);
+    caja(g, 13, 2.5, 0.2, -3, 0.5, -2.45, MAT.vidrioOsc);
+    caja(g, 14, 3.0, 9, -2, 3.5, -8, MAT.beige);
+    caja(g, 11, 2.2, 0.2, -2, 3.8, -3.45, MAT.vidrioOsc);
+    caja(g, 16, 0.35, 11, -2, 6.5, -7.5, MAT.blanco);
+    caja(g, 2, 6.2, 12, -12, 0.3, -8, MAT.maderaOsc);
+    caja(g, 7, 0.25, 6, 9, 3.0, -4, MAT.blanco); // pérgola blanca
+    for (const [x, z] of [[5.8, -1.2], [12.2, -1.2], [5.8, -6.8], [12.2, -6.8]]) caja(g, 0.25, 2.8, 0.25, x, 0.3, z, MAT.blanco);
+    caja(g, 2.6, 0.7, 2.6, 9, 0.3, -4, MAT.blanco); caja(g, 2.2, 0.06, 2.2, 9, 0.98, -4, MAT.agua, false); // jacuzzi
+    caja(g, 22, 0.3, 6, 0, 0.3, 5, MAT.madera);
+    piscina(g, 18, 3, 0, 0.3, 9.4, MAT.piedraOsc, MAT.aguaOsc, 0.5);
+    tumbonas(g, 6, -8, 0.6, 3.4, 1.3);
+    for (const [x, z, h] of [[-14, 9, 9], [-10, 12, 8], [2, 12, 9.5], [8, 12.5, 8], [13, 10, 9], [14, 2, 8.5], [-15, -1, 7.5], [11, -11, 8]]) palmera(g, x, z, h);
+    arbusto(g, -13, 4); arbusto(g, 14, -4, 1.1);
+  },
+  siam(g) { // villa encajada en roca volcánica, piscina desbordante lateral, cubierta de grava, garaje
+    caja(g, 30, 0.3, 28, 0, 0, 0, MAT.grava);
+    const roca = new THREE.Mesh(new THREE.DodecahedronGeometry(13, 1), MAT.roca);
+    roca.scale.set(1.5, 0.6, 0.6); roca.position.set(0, 2, -15); roca.castShadow = true; roca.receiveShadow = true; g.add(roca);
+    caja(g, 18, 3.2, 10, -1, 0, -3, MAT.blanco);
+    caja(g, 16, 2.4, 0.2, -1, 0.4, 2.05, MAT.vidrio);
+    caja(g, 18, 3.0, 12, -1, 3.2, -4, MAT.blanco);
+    caja(g, 7, 2.3, 0.2, -6, 3.5, 2.05, MAT.vidrioOsc);
+    caja(g, 18.6, 0.3, 12.6, -1, 6.2, -4, MAT.blanco);
+    caja(g, 7, 0.12, 7, -5, 6.5, -5, MAT.grava); caja(g, 5, 0.12, 6, 3, 6.5, -4, MAT.grava);
+    piscina(g, 3.4, 11, 5.5, 3.2, -3.5, MAT.blanco, MAT.agua, 0.6);
+    caja(g, 6, 0.25, 5, -3, 3.2, 4.2, MAT.piedra);
+    barandaVidrio(g, 12, 0.1, -1, 3.45, 6.7);
+    caja(g, 6, 2.8, 7, 12, 0, 6, MAT.piedra); caja(g, 5, 2.2, 0.2, 12, 0.1, 9.55, MAT.piedraOsc);
+    tumbonas(g, 3, -6, 3.5, 3.5, 1.2);
+    palmera(g, -12, 7, 6); palmera(g, 9, 11, 5.5); arbusto(g, -13, 11, 0.7); arbusto(g, 3, 11, 0.6);
+  },
+  reina(g) { // ladera, tres volúmenes blancos con vuelos, piscina con canto de cristal, césped delante
+    caja(g, 30, 0.3, 28, 0, 0, 0, MAT.cespedArt);
+    const ladera = new THREE.Mesh(new THREE.DodecahedronGeometry(14, 1), MAT.roca);
+    ladera.scale.set(1.4, 0.7, 0.6); ladera.position.set(2, 1, -17); ladera.castShadow = true; g.add(ladera);
+    caja(g, 14, 3.2, 9, -2, 0.3, -6, MAT.blanco);
+    caja(g, 12, 2.5, 0.2, -2, 0.5, -1.45, MAT.vidrioOsc);
+    caja(g, 11, 3.0, 9, -4, 3.5, -7, MAT.blanco);
+    caja(g, 6, 2.3, 0.2, -2, 3.8, -2.45, MAT.vidrio);
+    caja(g, 7, 3.0, 7, 4, 3.5, -8, MAT.beige);
+    caja(g, 12.5, 0.3, 10.5, -4, 6.5, -7, MAT.blanco);
+    caja(g, 6, 2.6, 6, -5, 6.8, -8, MAT.blanco);
+    caja(g, 12, 0.3, 7, -2, 0.3, 2, MAT.piedra);
+    piscina(g, 7.5, 3.6, 7, 0.3, 3, MAT.piedra, MAT.agua, 0.9);
+    caja(g, 7.5, 1.0, 0.08, 7, 0.4, 4.85, MAT.vidrio, false);
+    tumbonas(g, 3, -6, 0.6, 3.8, 1.3);
+    palmera(g, -13, 9, 6.5); palmera(g, 13, -2, 7); arbusto(g, 12, 10); arbusto(g, -8, 11, 0.7);
+  },
+  edificio(g) { // edificio de La Caleta: tres plantas color crema, bajo comercial, terrazas con cristal, ático con césped y jacuzzi, paseo con palmeras
+    caja(g, 32, 0.3, 26, 0, 0, 0, MAT.piedra);
+    caja(g, 22, 3.2, 12, 0, 0.3, -3, MAT.crema);
+    caja(g, 20, 0.6, 1.6, 0, 2.6, 3.8, MAT.toldo);
+    caja(g, 22, 3.0, 12, 0, 3.5, -3, MAT.crema);
+    caja(g, 22, 0.2, 3, 0, 3.5, 4.5, MAT.madera);
+    barandaVidrio(g, 22, 0.1, 0, 3.7, 6);
+    caja(g, 14, 3.0, 10, -4, 6.5, -4, MAT.blanco);
+    caja(g, 8, 0.2, 10, 7, 6.5, -4, MAT.cespedArt);
+    caja(g, 2.2, 0.6, 2.2, 7, 6.7, -2, MAT.blanco); caja(g, 1.9, 0.05, 1.9, 7, 7.27, -2, MAT.agua, false);
+    barandaVidrio(g, 8, 0.1, 7, 6.7, 1);
+    tumbonas(g, 2, 9, 6.7, -6, 1.2);
+    caja(g, 32, 0.15, 6, 0, 0.3, 9.5, MAT.grava);
+    caja(g, 32, 1.2, 1.5, 0, -0.9, 13.2, MAT.roca);
+    for (const x of [-13, -7, -1, 5, 11]) palmera(g, x, 9.5, 7 + Math.random() * 2);
+  },
+};
+
+const GRUPOS = {}, ANCLAS = {};
+function construirMundo() {
+  const tierra = new THREE.Mesh(new THREE.PlaneGeometry(420, 260, 60, 40), MAT.terreno);
+  const pos = tierra.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i);
+    pos.setZ(i, Math.max(0, (y - 130) * 0.18) + Math.sin(x * 0.05) * 0.8 + 0.6 + (Math.abs(x) > 90 ? (Math.abs(x) - 90) * 0.15 : 0)); }
+  tierra.geometry.computeVertexNormals(); tierra.rotation.x = -Math.PI / 2; tierra.position.y = -0.4; tierra.position.z = -85; tierra.receiveShadow = true; scene.add(tierra);
+  const mar = new THREE.Mesh(new THREE.PlaneGeometry(600, 300), MAT.mar);
+  mar.rotation.x = -Math.PI / 2; mar.position.set(0, -0.6, 190); scene.add(mar);
+  caja(scene, 420, 0.3, 8, 0, -0.7, 47, MAT.arena, false);
+  // caminos y zonas
+  
+  
+  const hechos = {};
+  for (const p of PROPS) {
+    const clave = p.edificio ? 'edificio' : p.id;
+    if (!hechos[clave]) {
+      const g = new THREE.Group(); CONSTR[clave](g);
+      g.position.set(...p.pos); g.rotation.y = p.rot; g.scale.setScalar(0.78); scene.add(g);
+      const caja0 = new THREE.Box3().setFromObject(g.children[0]); const tam = caja0.getSize(new THREE.Vector3());
+      const base = new THREE.Mesh(new THREE.BoxGeometry(tam.x / 0.78 + 1.6, 1.6, tam.z / 0.78 + 1.6), MAT.base);
+      base.position.y = -0.8; base.receiveShadow = true; base.castShadow = true; g.add(base);
+      if (!p.edificio) {
+        const w = tam.x / 0.78 + 1.6, dd = tam.z / 0.78 + 1.6, mc = M(COL[estado(p)], { roughness: 0.6 });
+        for (const [bw, bd, bx, bz] of [[w, 0.35, 0, dd / 2], [w, 0.35, 0, -dd / 2], [0.35, dd, w / 2, 0], [0.35, dd, -w / 2, 0]]) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.02, 0.12, bd + 0.02), mc); b.position.set(bx, 0.02, bz); g.add(b);
+        }
+      }
+      g.position.y = 1.2;
+      g.traverse(o => { o.userData.clave = clave; });
+      hechos[clave] = g;
+    }
+    GRUPOS[p.id] = hechos[clave];
+    const alto = p.edificio ? (p.atico ? 12.5 : 8) : 11.5;
+    const off = p.edificio ? (p.atico ? new THREE.Vector3(5, 0, -3) : new THREE.Vector3(-6, 0, 3)) : new THREE.Vector3();
+    ANCLAS[p.id] = new THREE.Vector3(p.pos[0] + off.x, alto, p.pos[2] + off.z);
+  }
+}
+construirMundo();
+
+/* Marcador de estado sobre cada propiedad */
+const MARCAS = {}, PINES = {};
+for (const p of PROPS) {
+  const col = new THREE.Color(COL[estado(p)]);
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3, 6), M('#8a8a8a'));
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), M(col, { roughness: 0.35 }));
+  const a = ANCLAS[p.id]; pin.position.set(a.x, a.y - 1.5, a.z); bola.position.set(a.x, a.y + 0.4, a.z);
+  scene.add(pin, bola); MARCAS[p.id] = bola; PINES[p.id] = pin;
+}
+
+/* Rótulos HTML */
+const capa = document.getElementById('rotulos');
+const ROT = {};
+for (const p of PROPS) {
+  const el = document.createElement('div'); el.className = 'rotulo'; el.style.borderColor = COL[estado(p)];
+  el.innerHTML = `${p.nombre}<small>${TXT[estado(p)]}</small>`;
+  el.onclick = () => seleccionar(p.id); capa.appendChild(el); ROT[p.id] = el;
+}
+
+/* Cámara */
+let objetivoCam = null, objetivoMira = null, girar = false, sel = null;
+const VISTA_GENERAL = { cam: new THREE.Vector3(0, 132, 232), mira: new THREE.Vector3(-2, 0, 4) };
+camera.position.copy(VISTA_GENERAL.cam); controls.target.copy(VISTA_GENERAL.mira);
+function volar(cam, mira) { objetivoCam = cam.clone(); objetivoMira = mira.clone(); }
+function vistaDe(id) {
+  const p = PROPS.find(x => x.id === id); const c = new THREE.Vector3(p.pos[0], 3, p.pos[2]);
+  return { mira: c, cam: c.clone().add(new THREE.Vector3(31, 27, 50)) };
+}
+
+/* ───────── Interior (maqueta cortada) ───────── */
+const MI = {
+  suelo: M('#d9c3a5', { roughness: 0.7 }), sueloBano: M('#e4e1dc', { roughness: 0.5 }), pared: M('#fbfaf7', { roughness: 0.9 }),
+  tela: M('#d8d2c6', { roughness: 1 }), telaOsc: M('#7e8a86', { roughness: 1 }), cama: M('#ffffff', { roughness: 1 }),
+  manta: M('#c9b79c', { roughness: 1 }), madera: M('#8a6a4c', { roughness: 0.6 }), encimera: M('#efece6', { roughness: 0.3 }),
+  porc: M('#ffffff', { roughness: 0.2 }), negro: M('#2e2e2e', { roughness: 0.4 }), alfombra: M('#e9e2d5', { roughness: 1 }),
+  planta: M('#7d9a62', { roughness: 1 }), maceta: M('#c9c2b6', { roughness: 0.8 }),
+};
+function mueble(g, w, h, d, x, y, z, mat) { return caja(g, w, h, d, x, y, z, mat); }
+function cama(g, x, z, ancho = 1.8) {
+  mueble(g, ancho + 0.3, 0.9, 0.12, x, 0, z - 1.05, MI.madera);
+  mueble(g, ancho, 0.45, 2.0, x, 0, z, MI.cama);
+  mueble(g, ancho + 0.04, 0.06, 0.8, x, 0.45, z + 0.55, MI.manta);
+  for (const s of [-1, 1]) { mueble(g, 0.55, 0.12, 0.35, x + s * ancho * 0.25, 0.45, z - 0.75, MI.cama);
+    mueble(g, 0.45, 0.5, 0.4, x + s * (ancho / 2 + 0.4), 0, z - 0.8, MI.madera); }
+}
+function bano(g, x, z, w, d) {
+  mueble(g, w, 0.02, d, x, 0.01, z, MI.sueloBano);
+  mueble(g, 0.8, 0.55, 1.7, x - w / 2 + 0.5, 0, z - 0.1, MI.porc);           // bañera / ducha
+  mueble(g, 1.0, 0.85, 0.5, x + w / 2 - 0.65, 0, z - d / 2 + 0.3, MI.encimera); // lavabo
+  mueble(g, 0.4, 0.45, 0.6, x + w / 2 - 0.35, 0, z + d / 2 - 0.45, MI.porc);  // inodoro
+}
+function sofa(g, x, z, w = 3.2) {
+  mueble(g, w, 0.42, 1.0, x, 0, z, MI.tela); mueble(g, w, 0.4, 0.22, x, 0.42, z + 0.39, MI.tela);
+  mueble(g, 1.0, 0.42, 1.6, x - w / 2 + 0.5, 0, z - 1.2, MI.tela);
+  mueble(g, 3.2, 0.02, 2.4, x + 0.2, 0, z - 1.6, MI.alfombra);
+  mueble(g, 1.2, 0.35, 0.7, x + 0.3, 0, z - 1.7, MI.madera);
+}
+function mesaComedor(g, x, z, pax) {
+  const lado = Math.ceil(pax / 2), largo = Math.max(1.8, lado * 0.65);
+  mueble(g, largo, 0.75, 1.0, x, 0, z, MI.madera);
+  for (let i = 0; i < lado; i++) for (const s of [-1, 1])
+    mueble(g, 0.45, 0.45, 0.45, x - largo / 2 + 0.35 + i * (largo - 0.7) / Math.max(1, lado - 1), 0, z + s * 0.8, MI.telaOsc);
+}
+function cocina(g, x, z, w) {
+  mueble(g, w, 0.9, 0.65, x, 0, z, MI.encimera);
+  mueble(g, w * 0.7, 0.9, 1.0, x, 0, z + 2.0, MI.encimera);
+  for (let i = 0; i < 3; i++) mueble(g, 0.4, 0.7, 0.4, x - w * 0.25 + i * w * 0.25, 0, z + 2.85, MI.negro);
+}
+function maceta(g, x, z) { mueble(g, 0.5, 0.5, 0.5, x, 0, z, MI.maceta);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), MI.planta); m.position.set(x, 0.95, z); m.castShadow = true; g.add(m); }
+function pared(g, w, d, x, z, h = 2.4) { return caja(g, w, h, d, x, 0, z, MI.pared); }
+
+let INTERIOR = null; const ETQ_INT = [];
+function construirInterior(p) {
+  const g = new THREE.Group(); const etq = [];
+  const n = p.hab, W = Math.max(16, n * 4.8), D = 15, zB = -D / 2, zCorte = -1.6; // dormitorios al fondo
+  caja(g, W + 2, 0.3, D + 9, 0, -0.3, 2.5, MAT.base);
+  caja(g, W, 0.05, D, 0, 0, 0, MI.suelo);
+  // perímetro: muros a los lados y al fondo, cristal delante
+  pared(g, W, 0.2, 0, zB); pared(g, 0.2, D, -W / 2, 0); pared(g, 0.2, D, W / 2, 0);
+  caja(g, W, 2.4, 0.06, 0, 0, D / 2, MAT.vidrio, false);
+  // dormitorios
+  const bw = W / n, prof = zCorte - zB;
+  for (let i = 0; i < n; i++) {
+    const x0 = -W / 2 + i * bw, cx = x0 + bw / 2, enSuite = i < p.banos;
+    if (i > 0) pared(g, 0.15, prof, x0, zB + prof / 2);
+    pared(g, bw - 1.1, 0.15, x0 + (bw - 1.1) / 2, zCorte);           // muro con hueco de puerta a la derecha
+    const bwBano = enSuite ? Math.min(2.4, bw * 0.42) : 0;
+    if (enSuite) { pared(g, 0.12, 2.6, x0 + bw - bwBano, zB + 1.3); bano(g, x0 + bw - bwBano / 2, zB + 1.3, bwBano - 0.15, 2.5); }
+    const camaX = x0 + (bw - bwBano) / 2, principal = i === 0;
+    cama(g, camaX, zB + (enSuite ? 2.0 : 1.6) + 0.3, principal ? 2.0 : (n > 4 && i >= n - 2 ? 1.4 : 1.6));
+    mueble(g, Math.min(1.8, bw - bwBano - 0.6), 2.1, 0.6, camaX, 0, zCorte - 0.45, MI.madera); // armario
+    etq.push({ t: principal ? 'Suite principal' : `Dormitorio ${i + 1}`, s: enSuite ? 'con baño en suite' : 'baño compartido', v: new THREE.Vector3(camaX, 2.6, zB + 2.2) });
+  }
+  // zona de día abierta
+  const xCoc = -W / 2 + Math.min(5, W * 0.25), xCom = -W * 0.02, xSal = W / 2 - Math.min(5, W * 0.25);
+  cocina(g, xCoc, zCorte + 1.0, Math.min(4, W * 0.22));
+  mesaComedor(g, xCom, 2.8, p.pax);
+  sofa(g, xSal, 4.6, Math.min(3.4, W * 0.2));
+  mueble(g, 2.2, 0.5, 0.45, xSal + 0.2, 0, zCorte + 0.5, MI.madera); mueble(g, 1.6, 0.9, 0.05, xSal + 0.2, 0.9, zCorte + 0.3, MI.negro);
+  maceta(g, -W / 2 + 0.6, D / 2 - 0.6); maceta(g, W / 2 - 0.6, D / 2 - 0.6);
+  etq.push({ t: 'Cocina', s: 'isla con taburetes', v: new THREE.Vector3(xCoc, 2.4, zCorte + 2) });
+  etq.push({ t: 'Comedor', s: `mesa para ${p.pax}`, v: new THREE.Vector3(xCom, 2.4, 2.8) });
+  etq.push({ t: 'Salón', s: 'abierto a la terraza', v: new THREE.Vector3(xSal, 2.4, 4) });
+  // terraza y piscina (o terraza con jacuzzi en los apartamentos)
+  caja(g, W, 0.15, 4, 0, 0, D / 2 + 2, MAT.piedra);
+  if (p.tipo === 'Villa') {
+    piscina(g, Math.min(W - 4, 14), 3, 0, 0, D / 2 + 6, MAT.piedraOsc, MAT.agua, 0.5);
+    tumbonas(g, 4, -W / 2 + 2, 0.15, D / 2 + 2.2, 1.3);
+    etq.push({ t: 'Terraza y piscina', s: 'climatizada', v: new THREE.Vector3(0, 1.6, D / 2 + 6) });
+  } else {
+    caja(g, W, 1.1, 0.06, 0, 0.15, D / 2 + 4, MAT.vidrio, false);
+    if (p.atico) { caja(g, 2.4, 0.7, 2.4, W / 2 - 2.5, 0.15, D / 2 + 2, MAT.blanco); caja(g, 2.0, 0.05, 2.0, W / 2 - 2.5, 0.83, D / 2 + 2, MAT.agua, false); }
+    mesaComedor(g, -W / 2 + 3, D / 2 + 2, 4);
+    etq.push({ t: 'Terraza', s: p.atico ? 'con jacuzzi y vistas al mar' : 'vistas al mar', v: new THREE.Vector3(0, 1.6, D / 2 + 2) });
+  }
+  return { g, etq, W };
+}
+function salirInterior() {
+  if (!INTERIOR) return;
+  scene.remove(INTERIOR.g); GRUPOS[INTERIOR.id].visible = true; for (const id in MARCAS) { MARCAS[id].visible = true; PINES[id].visible = true; }
+  for (const e of ETQ_INT) e.el.remove(); ETQ_INT.length = 0; INTERIOR = null;
+  document.getElementById('bInterior').classList.remove('on');
+}
+function entrarInterior(id, quieto = false) {
+  salirInterior();
+  const p = PROPS.find(x => x.id === id), { g, etq, W } = construirInterior(p);
+  const ext = GRUPOS[id]; ext.visible = false; MARCAS[id].visible = false;
+  for (const q of PROPS) if (GRUPOS[q.id] === ext) { MARCAS[q.id].visible = false; PINES[q.id].visible = false; }
+  g.position.set(p.pos[0], 1.2, p.pos[2]); g.rotation.y = p.rot; g.scale.setScalar(0.78); scene.add(g);
+  g.updateMatrixWorld(true);
+  for (const e of etq) {
+    const el = document.createElement('div'); el.className = 'rotulo sala'; el.innerHTML = `${e.t}<small>${e.s}</small>`;
+    capa.appendChild(el); ETQ_INT.push({ el, v: e.v.clone().applyMatrix4(g.matrixWorld) });
+  }
+  for (const i of incAbiertas(id)) {
+    const e = etq.find(x => x.t === i.sala) || { v: new THREE.Vector3(0, 2, 9) };
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), M(PRI[i.pri], { roughness: 0.4 }));
+    m.position.set(e.v.x + 1.2, 1.6, e.v.z + 1.2); g.add(m);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), M('#8a8a8a')); pin.position.set(e.v.x + 1.2, 0.8, e.v.z + 1.2); g.add(pin);
+    const el = document.createElement('div'); el.className = 'rotulo incid'; el.style.borderColor = PRI[i.pri];
+    el.innerHTML = `${i.t}<small>${i.est} · ${i.prov}</small>`; capa.appendChild(el);
+    g.updateMatrixWorld(true); ETQ_INT.push({ el, v: new THREE.Vector3(e.v.x + 1.2, 0.2, e.v.z + 2.6).applyMatrix4(g.matrixWorld) });
+  }
+  INTERIOR = { id, g };
+  const c = new THREE.Vector3(p.pos[0], 1, p.pos[2] + 2);
+  if (!quieto) volar(c.clone().add(new THREE.Vector3(6, 34, 26).multiplyScalar(Math.max(1, W / 20))), c);
+  document.getElementById('bInterior').classList.add('on');
+}
+
+/* Selección con ratón */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let abajo = null;
+renderer.domElement.addEventListener('pointerdown', e => { abajo = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(Object.values(GRUPOS), true)[0];
+  if (!hit || INTERIOR) return;
+  const clave = hit.object.userData.clave;
+  if (clave === 'edificio') seleccionar(sel === 'apto' ? 'pent' : 'apto');
+  else seleccionar(clave);
+});
+
+/* ───────── Interfaz ───────── */
+const lista = document.getElementById('lista');
+let mesVista = { y: 2026, m: 11 };
+/* ───────── Datos de gestión (demo, guardados en este navegador) ───────── */
+const CLAVE = 'tlr-demo-v2';
+const hoyISO = (f = HOY) => f.toISOString().slice(0, 10);
+const deISO = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
+const INC_INI = [
+  { id: 1, prop: 'luma', sala: 'Suite principal', t: 'El aire acondicionado gotea', pri: 'alta', est: 'abierta', prov: 'Clima Tenerife', f: '2026-12-14', coste: 120, nota: '' },
+  { id: 2, prop: 'palm', sala: 'Terraza y piscina', t: 'La bomba de la piscina hace ruido', pri: 'alta', est: 'abierta', prov: 'Piscinas Sur', f: '2026-12-12', coste: 180, nota: 'Avisar a los huéspedes antes de entrar.' },
+  { id: 3, prop: 'palm', sala: 'Dormitorio 3', t: 'La persiana eléctrica no baja', pri: 'media', est: 'en curso', prov: 'Electricidad Adeje', f: '2026-12-13', coste: 90, nota: 'Pieza pedida, llega el martes.' },
+  { id: 4, prop: 'sansan', sala: 'Terraza y piscina', t: 'Revisar cloro y filtro del jacuzzi', pri: 'media', est: 'en curso', prov: 'Piscinas Sur', f: '2026-12-13', coste: 75, nota: '' },
+  { id: 5, prop: 'reina', sala: 'Cocina', t: 'El horno no calienta', pri: 'media', est: 'abierta', prov: 'Servicio técnico electrodomésticos', f: '2026-12-11', coste: 150, nota: '' },
+  { id: 6, prop: 'siam', sala: 'Exterior y jardín', t: 'El riego de la entrada no salta', pri: 'baja', est: 'abierta', prov: 'Jardines Abama', f: '2026-12-10', coste: 60, nota: '' },
+  { id: 7, prop: 'pent', sala: 'Terraza', t: 'Cambiar césped artificial junto al jacuzzi', pri: 'baja', est: 'abierta', prov: 'Jardines Abama', f: '2026-12-05', coste: 340, nota: 'Presupuesto aprobado por el propietario.' },
+  { id: 8, prop: 'apto', sala: 'Salón', t: 'Smart TV sin señal', pri: 'baja', est: 'resuelta', prov: 'Servicio técnico', f: '2026-12-02', coste: 0, nota: 'Era el router. Reiniciado.' },
+];
+let DB = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || null; } catch { return null; } })()
+  || { inc: INC_INI, prev: {}, liq: {}, limp: {}, n: 9 };
+const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(DB));
+const PRI = { alta: '#b5452f', media: '#b5832b', baja: '#7b8a8f' };
+const incAbiertas = (id) => DB.inc.filter(i => i.prop === id && i.est !== 'resuelta');
+const PROVEEDORES = ['Piscinas Sur', 'Jardines Abama', 'Clima Tenerife', 'Electricidad Adeje', 'Fontanería Costa Adeje', 'Servicio técnico electrodomésticos', 'Ascensores (contrato anual)', 'Control de plagas Canarias', 'Mantenimiento propio'];
+const tieneAscensor = (p) => ['palm', 'luma', 'siam', 'reina'].includes(p.id);
+const PREV = [
+  { t: 'Piscina: química y limpieza', f: 'Semanal', cada: 7, ok: p => p.tipo === 'Villa', prov: 'Piscinas Sur' },
+  { t: 'Jacuzzi: desinfección', f: 'Semanal', cada: 7, ok: p => ['sansan', 'pent'].includes(p.id), prov: 'Piscinas Sur' },
+  { t: 'Jardín y riego', f: 'Quincenal', cada: 14, ok: p => p.tipo === 'Villa', prov: 'Jardines Abama' },
+  { t: 'Revisión del ascensor', f: 'Mensual', cada: 30, ok: tieneAscensor, prov: 'Ascensores (contrato anual)' },
+  { t: 'Filtros del aire acondicionado', f: 'Trimestral', cada: 90, ok: () => true, prov: 'Clima Tenerife' },
+  { t: 'Control de plagas', f: 'Trimestral', cada: 90, ok: () => true, prov: 'Control de plagas Canarias' },
+  { t: 'Bomba de calor de la piscina', f: 'Semestral', cada: 180, ok: p => p.tipo === 'Villa', prov: 'Piscinas Sur' },
+  { t: 'Extintores y detectores de humo', f: 'Anual', cada: 365, ok: () => true, prov: 'Mantenimiento propio' },
+];
+const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function preventivo(p) {
+  return PREV.filter(x => x.ok(p)).map(x => {
+    const k = p.id + '|' + x.t;
+    const ult = DB.prev[k] ? deISO(DB.prev[k]) : new Date(HOY.getTime() - (hash(k) % (x.cada + 4)) * 864e5);
+    const prox = new Date(ult.getTime() + x.cada * 864e5); const dias = Math.round((prox - HOY) / 864e5);
+    return { ...x, k, ult, prox, dias, est: dias < 0 ? 'vencida' : dias <= 7 ? 'semana' : 'ok' };
+  }).sort((a, b) => a.dias - b.dias);
+}
+const cuando = (d) => d === 0 ? 'hoy' : (d < 0 ? 'hace ' : 'en ') + Math.abs(d) + (Math.abs(d) === 1 ? ' día' : ' días');
+const EST_PREV = { vencida: ['Vencida', '#b5452f'], semana: ['Esta semana', '#b5832b'], ok: ['Al día', '#5d8a5e'] };
+const costeLimpieza = (p) => p.tipo === 'Villa' ? 140 : 70;
+const EQUIPOS = ['Equipo Carmen', 'Equipo Yurena'];
+function limpiezas(p) {
+  return p.reservas.map((r, i) => {
+    const sig = p.reservas.find(s => mismoDia(s.a, r.b));
+    const k = p.id + '|' + hoyISO(r.b);
+    const est = DB.limp[k] || (r.b < HOY ? 'hecha' : mismoDia(r.b, HOY) ? 'pendiente' : 'programada');
+    return { r, f: r.b, sig, k, est, equipo: EQUIPOS[(hash(k)) % 2] };
+  });
+}
+function checkin(r) { const d = Math.round((r.a - HOY) / 864e5); return r.a <= HOY || d <= 3 && hash(r.nombre) % 3 ? 'completado' : d <= 3 ? 'pendiente' : 'se envía ' + fcorta(new Date(r.a.getTime() - 3 * 864e5)); }
+function liquidacion(p, y, m) {
+  const ini = new Date(y, m, 1), fin = new Date(y, m + 1, 1); const o = ocupacionMes(p, y, m);
+  const airbnb = o.ing * 0.075; // estimado: la mitad de las noches por Airbnb al 15 %
+  const nLimp = p.reservas.filter(r => r.b >= ini && r.b < fin).length;
+  const mant = DB.inc.filter(i => i.prop === p.id && deISO(i.f) >= ini && deISO(i.f) < fin).reduce((s, i) => s + (+i.coste || 0), 0);
+  const gestion = o.ing * 0.20, limp = nLimp * costeLimpieza(p);
+  return { bruto: o.ing, airbnb: Math.round(airbnb), gestion: Math.round(gestion), limp, nLimp, mant, neto: Math.round(o.ing - airbnb - gestion - limp - mant) };
+}
+const nombreMes = (y, m) => new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+const SALAS = (p) => {
+  const s = ['Suite principal']; for (let i = 2; i <= p.hab; i++) s.push('Dormitorio ' + i);
+  s.push('Cocina', 'Comedor', 'Salón', p.tipo === 'Villa' ? 'Terraza y piscina' : 'Terraza');
+  if (p.tipo === 'Villa') s.push('Exterior y jardín'); return s;
+};
+
+/* ───────── Interfaz ───────── */
+function pintarLista() {
+  let html = '', zona = '';
+  for (const p of PROPS) {
+    if (p.zona !== zona) { zona = p.zona; html += `<div class="zona">${zona}</div>`; }
+    const e = estado(p), o = ocup90(p), ni = incAbiertas(p.id).length, venc = preventivo(p).filter(x => x.est === 'vencida').length;
+    html += `<div class="prop ${sel === p.id ? 'sel' : ''}" data-id="${p.id}">
+      <span class="p" style="background:${COL[e]}"></span>
+      <div><div class="n">${p.nombre}</div><div class="z">${TXT[e]}${ni ? ` · <span style="color:${PRI.alta}">${ni} incidencia${ni > 1 ? 's' : ''}</span>` : ''}${venc ? ` · <span style="color:${PRI.media}">${venc} vencida${venc > 1 ? 's' : ''}</span>` : ''}</div></div>
+      <div class="o"><b>${o.pct} %</b>90 días</div></div>`;
+  }
+  lista.innerHTML = html;
+  lista.querySelectorAll('.prop').forEach(el => el.onclick = () => seleccionar(el.dataset.id));
+  for (const p of PROPS) { const ni = incAbiertas(p.id).length;
+    ROT[p.id].innerHTML = `${p.nombre}<small>${TXT[estado(p)]}${ni ? ` · <span style="color:${PRI.alta}">${ni} incid.</span>` : ''}</small>`; }
+}
+function resumenHoy() {
+  let ll = 0, sa = 0;
+  const en7 = (f) => f > HOY && f <= new Date(HOY.getTime() + 7 * 864e5);
+  for (const p of PROPS) for (const r of p.reservas) { if (!r.enCurso && en7(r.a)) ll++; if (en7(r.b)) sa++; }
+  document.getElementById('nLlegadas').textContent = ll;
+  document.getElementById('nSalidas').textContent = sa;
+  document.getElementById('nLimpiezas').textContent = DB.inc.filter(i => i.est !== 'resuelta').length;
+  document.getElementById('nLimpiezasT').textContent = 'incidencias';
+  let n = 0, ing = 0, kk = 0; for (const p of PROPS) { const o = ocup90(p); n += o.noches; ing += o.ing; kk += o.conocidos; }
+  document.getElementById('occTotal').textContent = Math.round(n / kk * 100) + ' %';
+  document.getElementById('ingTotal').textContent = eur(ing);
+  document.getElementById('fechaHoy').textContent = HOY.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+let tab = 'reservas', tabG = 'hoy';
+const chip = (txt, col) => `<span class="chip" style="color:${col};border-color:${col}">${txt}</span>`;
+function refrescar() { guardar(); pintarLista(); resumenHoy(); pintarFicha(); if (INTERIOR) { const id = INTERIOR.id; entrarInterior(id, true); } }
+
+function pintarFicha() {
+  if (MODO === 'ops') return pintarOps(true);
+  if (document.body.classList.contains('embed')) { const ap = document.querySelector('.app'), antes = ap.classList.contains('consel'); ap.classList.toggle('consel', !!sel); if (antes !== !!sel) requestAnimationFrame(tam); }
+  const f = document.getElementById('ficha');
+  if (!sel) {
+    const tabs = [['hoy', 'Hoy'], ['mant', 'Mantenimiento'], ['prop', 'Propietarios'], ['canal', 'Ocupación']];
+    f.innerHTML = `<div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${tabG === k ? 'on' : ''}">${t}</button>`).join('')}</div>` + globalTab();
+    f.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tabG = b.dataset.t; pintarFicha(); });
+    enganchar(f); return;
+  }
+  const p = PROPS.find(x => x.id === sel), e = estado(p);
+  const actual = p.reservas.find(r => r.a <= HOY && r.b >= HOY);
+  const prox = p.reservas.filter(r => r.a > HOY).sort((a, b) => a.a - b.a)[0];
+  let detalle = '';
+  if (e === 'llega') detalle = `Entra mañana · ${prox.noches} noches · check-in online ${checkin(prox)}`;
+  else if (e === 'bloqueada') detalle = prox ? `No disponible hoy · próxima entrada el ${fcorta(prox.a)}` : 'No disponible hoy';
+  else if (e === 'limpieza') detalle = `Sale ${p.reservas.find(r => mismoDia(r.b, HOY)).nombre} a las 12:00 · limpieza antes de las 15:00`;
+  else if (e === 'ocupada') detalle = `Ocupada hasta el ${fcorta(actual.b)} · limpieza ese día de 12:00 a 15:00`;
+  else detalle = prox ? `Próxima entrada el ${fcorta(prox.a)} · ${prox.noches} noches` : 'Sin reservas próximas';
+  const ni = incAbiertas(p.id).length, venc = preventivo(p).filter(x => x.est === 'vencida').length;
+  const tabs = [['reservas', 'Reservas'], ['mant', 'Mantenimiento' + (ni + venc ? ` (${ni + venc})` : '')], ['limp', 'Limpieza'], ['inv', 'Inventario'], ['prop', 'Propietario']];
+  f.innerHTML = `<div class="ficha"><img src="${MEDIA + p.foto.replace('-1920', '.jpg')}" alt="${p.nombre}">
+    <div class="bloque"><div class="eti">${p.tipo} · ${p.zona}</div><h2>${p.nombre}</h2>
+      <div class="datos"><div><b>${p.hab}</b>dormit.</div><div><b>${p.banos}</b>baños</div><div><b>${p.pax}</b>huésp.</div><div><b>${eur(p.desde)}</b>desde/noche</div></div>
+      <div class="estado" style="border-color:${COL[e]}"><b style="color:${COL[e]}">${TXT[e]}</b><div class="nota" style="margin-top:3px">${detalle}</div></div>
+    </div>
+    <div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    ${({ reservas: tabReservas, mant: tabMant, limp: tabLimp, inv: tabInv, prop: tabProp })[tab](p)}</div>`;
+  f.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintarFicha(); });
+  enganchar(f);
+}
+function navMes() { return `<div class="mes"><button data-a="mPrev">‹</button><h3>${nombreMes(mesVista.y, mesVista.m)}</h3><button data-a="mNext">›</button></div>`; }
+function tabReservas(p) {
+  const o = ocupacionMes(p, mesVista.y, mesVista.m);
+  const resMes = p.reservas.filter(r => r.b > new Date(mesVista.y, mesVista.m, 1) && r.a < new Date(mesVista.y, mesVista.m + 1, 1));
+  return `<div class="bloque"><div class="kpis"><div><b>${o.pct} %</b>ocupación</div><div><b>${eur(o.ing)}</b>ingresos est.</div><div><b>${o.adr ? eur(o.adr) : '–'}</b>tarifa media</div></div></div>
+    <div class="bloque">${navMes()}<div class="cal">${calendario(p)}</div>
+      <div class="c"><span><i style="background:#2f5d7c"></i>Reservado</span><span><i style="background:#c9cdd0"></i>No disponible</span><span><i style="background:repeating-linear-gradient(135deg,#f4f1eb 0 2px,#ddd8cf 2px 4px)"></i>Pasado</span></div>
+      <p class="nota" style="margin-top:6px">Ocupación real de su web a ${DISPO.consultado}. Importes estimados con su precio desde.</p></div>
+    <div class="bloque"><div class="eti">Reservas del mes</div>
+      ${resMes.map(r => { const ci = checkin(r); return `<div class="res"><span style="background:${CANAL[r.canal]}"></span><div>${r.nombre}
+        <div class="c2">${fcorta(r.a)} → ${fcorta(r.b)} · ${r.noches} noches · importe estimado</div>
+        <div class="c2" style="margin-top:4px">${chip('Check-in online ' + ci, ci === 'completado' ? COL.libre : ci === 'pendiente' ? PRI.media : '#8a8f93')} ${chip(r.a <= HOY ? 'Parte a policía enviado' : 'Parte a policía al llegar', r.a <= HOY ? COL.libre : '#8a8f93')}</div></div>
+        <div class="imp">${eur(r.imp)}</div></div>`; }).join('') || '<p class="nota">Sin reservas este mes.</p>'}</div>`;
+}
+function filaInc(i, conProp) {
+  const p = PROPS.find(x => x.id === i.prop);
+  return `<div class="inc" style="border-left-color:${PRI[i.pri]}">
+    <div class="it"><b>${i.t}</b>${chip(i.est, i.est === 'resuelta' ? COL.libre : i.est === 'en curso' ? PRI.media : PRI.alta)}</div>
+    <div class="c2">${conProp ? p.nombre + ' · ' : ''}${i.sala} · prioridad ${i.pri} · ${fcorta(deISO(i.f))}</div>
+    <div class="c2">${i.prov}${i.coste ? ' · ' + eur(+i.coste) : ''}${i.nota ? ' · ' + i.nota : ''}</div>
+    ${i.est !== 'resuelta' ? `<div class="acc">${i.est === 'abierta' ? `<button data-a="curso" data-i="${i.id}">Avisar al proveedor</button>` : ''}<button data-a="resolver" data-i="${i.id}">Marcar resuelta</button>${conProp ? `<button data-a="ver" data-p="${i.prop}" data-s="${i.sala}">Ver en 3D</button>` : `<button data-a="ver" data-p="${i.prop}">Ver en 3D</button>`}</div>` : ''}
+  </div>`;
+}
+function tabMant(p) {
+  const incs = DB.inc.filter(i => i.prop === p.id).sort((a, b) => (a.est === 'resuelta') - (b.est === 'resuelta') || ['alta', 'media', 'baja'].indexOf(a.pri) - ['alta', 'media', 'baja'].indexOf(b.pri));
+  return `<div class="bloque"><div class="eti">Incidencias</div>${incs.map(i => filaInc(i, false)).join('') || '<p class="nota">Sin incidencias.</p>'}
+    <details class="nueva"><summary>+ Nueva incidencia</summary>
+      <label>Qué pasa<input id="nT" placeholder="p. ej. La ducha pierde agua"></label>
+      <label>Dónde<select id="nS">${SALAS(p).map(s => `<option>${s}</option>`).join('')}</select></label>
+      <div class="dos2"><label>Prioridad<select id="nP"><option>alta</option><option selected>media</option><option>baja</option></select></label>
+      <label>Coste estimado (€)<input id="nC" type="number" min="0" value="0"></label></div>
+      <label>Proveedor<select id="nV">${PROVEEDORES.map(s => `<option>${s}</option>`).join('')}</select></label>
+      <button class="prim" data-a="crear">Guardar incidencia</button>
+      <p class="nota">Aparece marcada en la sala dentro de «Ver interior».</p></details></div>
+    <div class="bloque"><div class="eti">Mantenimiento preventivo</div>
+      ${preventivo(p).map(x => `<div class="prev"><div><b>${x.t}</b><div class="c2">${x.f} · ${x.prov} · último ${fcorta(x.ult)}</div></div>
+        <div class="der2">${chip(EST_PREV[x.est][0], EST_PREV[x.est][1])}<div class="c2">${cuando(x.dias)}</div>
+        <button data-a="hecho" data-k="${x.k}">Hecho hoy</button></div></div>`).join('')}</div>`;
+}
+function tabLimp(p) {
+  const ls = limpiezas(p).filter(l => l.f >= new Date(HOY.getTime() - 10 * 864e5)).slice(0, 6);
+  return `<div class="bloque"><div class="eti">Limpiezas entre estancias</div>
+    ${ls.map(l => `<div class="prev"><div><b>${fcorta(l.f)} · ${l.equipo}</b>
+      <div class="c2">Salida a las 12:00 · ${l.sig ? `<span style="color:${PRI.media}">entra otra reserva el mismo día a las 15:00</span>` : 'sin entrada el mismo día'}</div>
+      <div class="c2">Lavandería: ${p.hab} juegos de cama · ${p.pax * 3} toallas${p.tipo === 'Villa' ? ' · ' + p.pax * 2 + ' toallas de piscina' : ''} · ${eur(costeLimpieza(p))}</div></div>
+      <div class="der2">${chip(l.est, l.est === 'hecha' ? COL.libre : l.est === 'pendiente' ? PRI.alta : '#8a8f93')}
+      ${l.est !== 'hecha' ? `<button data-a="limp" data-k="${l.k}">Marcar hecha</button>` : ''}</div></div>`).join('')}
+    <p class="nota" style="margin-top:10px">Al marcarla hecha, el equipo revisa el inventario y la villa pasa a «lista para entrar».</p></div>
+    <div class="bloque"><div class="eti">Checklist de salida</div>
+      ${['Camas hechas con ropa limpia', 'Baños y cocina desinfectados', 'Nevera vacía y limpia', 'Amenities repuestos', 'Piscina y terraza revisadas', 'Fotos del estado subidas', 'Llaves / código de acceso cambiado'].map((t, i) => `<label class="chk"><input type="checkbox" ${i < 4 ? 'checked' : ''}> ${t}</label>`).join('')}</div>`;
+}
+function tabInv(p) {
+  const h = (s) => hash(p.id + s);
+  const equipo = [['Camas', p.hab], ['Televisores', p.hab + 1], ['Aires acondicionados', p.hab + 2], ['Juegos de sábanas', p.hab * 3], ['Toallas', p.pax * 4], ['Menaje (cubiertos, vajilla)', p.pax + ' servicios']].concat(p.tipo === 'Villa' ? [['Tumbonas', 4 + h('t') % 3], ['Toallas de piscina', p.pax * 2]] : []);
+  const cons = [['Gel y champú', 4 + h('g') % 20, 12], ['Cápsulas de café', 10 + h('c') % 60, 30], ['Papel higiénico', 6 + h('p') % 24, 12], ['Pastillas lavavajillas', 5 + h('l') % 30, 10], ['Bolsas de basura', 8 + h('b') % 30, 10], ['Pack de bienvenida', h('w') % 5, 2]];
+  return `<div class="bloque"><div class="eti">Equipamiento</div>
+    ${equipo.map(([t, n]) => `<div class="fila"><span>${t}</span><b>${n}</b></div>`).join('')}
+    <p class="nota" style="margin-top:8px">Revisado en la última limpieza · ${fcorta(new Date(HOY.getTime() - (h('r') % 5) * 864e5))}</p></div>
+    <div class="bloque"><div class="eti">Consumibles</div>
+    ${cons.map(([t, n, min]) => `<div class="fila"><span>${t}</span><span>${n < min ? chip('Reponer', PRI.alta) + ' ' : ''}<b>${n}</b> <span class="c2">/ mín. ${min}</span></span></div>`).join('')}</div>`;
+}
+function tabProp(p) {
+  const l = liquidacion(p, mesVista.y, mesVista.m), k = p.id + '|' + mesVista.y + '-' + mesVista.m, env = DB.liq[k];
+  return `<div class="bloque">${navMes()}
+    <div class="fila"><span>Ingresos de reservas (estimados)</span><b>${eur(l.bruto)}</b></div>
+    <div class="fila"><span>Comisión de plataformas (estimada)</span><b>− ${eur(l.airbnb)}</b></div>
+    <div class="fila"><span>Gestión (20 %)</span><b>− ${eur(l.gestion)}</b></div>
+    <div class="fila"><span>Limpiezas (${l.nLimp} × ${eur(costeLimpieza(p))})</span><b>− ${eur(l.limp)}</b></div>
+    <div class="fila"><span>Mantenimiento e incidencias</span><b>− ${eur(l.mant)}</b></div>
+    <div class="fila total"><span>A pagar al propietario</span><b>${eur(l.neto)}</b></div>
+    <button class="prim" data-a="liq" data-k="${k}" ${env ? 'disabled' : ''}>${env ? 'Liquidación enviada el ' + fcorta(deISO(env)) : 'Enviar liquidación al propietario'}</button>
+    <p class="nota" style="margin-top:8px">El propietario recibe el resumen del mes con cada reserva, cada gasto y sus facturas.</p></div>`;
+}
+function globalTab() {
+  if (tabG === 'hoy') {
+    const en7 = (f) => f > HOY && f <= new Date(HOY.getTime() + 7 * 864e5);
+    const ll = [], sa = []; for (const p of PROPS) for (const r of p.reservas) { if (!r.enCurso && en7(r.a)) ll.push({ p, r }); if (en7(r.b)) sa.push({ p, r }); }
+    ll.sort((a, b) => a.r.a - b.r.a); sa.sort((a, b) => a.r.b - b.r.b);
+    const altas = DB.inc.filter(i => i.est !== 'resuelta' && i.pri === 'alta');
+    const venc = []; for (const p of PROPS) for (const x of preventivo(p)) if (x.est === 'vencida') venc.push({ p, x });
+    return `<div class="bloque"><p class="nota" style="margin-bottom:12px">Entradas y salidas reales de su web (${DISPO.consultado}). Incidencias, proveedores y limpiezas: datos de ejemplo.</p><div class="eti">Entradas próximos 7 días · 15:00</div>${ll.map(({ p, r }) => `<div class="res"><span style="background:${COL.llega}"></span><div>${p.nombre}<div class="c2">${fcorta(r.a)} · ${r.noches} noches · check-in online ${checkin(r)}</div></div><div class="imp">${eur(r.imp)}</div></div>`).join('') || '<p class="nota">Ninguna.</p>'}</div>
+      <div class="bloque"><div class="eti">Salidas y limpiezas próximos 7 días · 12:00 a 15:00</div>${sa.map(({ p, r }) => `<div class="res"><span style="background:${COL.limpieza}"></span><div>${p.nombre}<div class="c2">${fcorta(r.b)} · ${EQUIPOS[hash(p.id + '|' + hoyISO(r.b)) % 2]}${p.reservas.some(s => mismoDia(s.a, r.b)) ? ' · entra otra reserva ese día' : ''}</div></div><div class="imp"></div></div>`).join('') || '<p class="nota">Ninguna.</p>'}</div>
+      <div class="bloque"><div class="eti">Urgente</div>${altas.map(i => filaInc(i, true)).join('') || '<p class="nota">Nada urgente.</p>'}
+        ${venc.map(({ p, x }) => `<div class="prev"><div><b>${x.t}</b><div class="c2">${p.nombre} · ${x.prov}</div></div><div class="der2">${chip('Vencida', PRI.alta)}<div class="c2">${cuando(x.dias)}</div></div></div>`).join('')}</div>`;
+  }
+  if (tabG === 'mant') {
+    const abiertas = DB.inc.filter(i => i.est !== 'resuelta').sort((a, b) => ['alta', 'media', 'baja'].indexOf(a.pri) - ['alta', 'media', 'baja'].indexOf(b.pri));
+    const semana = []; for (const p of PROPS) for (const x of preventivo(p)) if (x.est !== 'ok') semana.push({ p, x });
+    const coste = abiertas.reduce((s, i) => s + (+i.coste || 0), 0);
+    return `<div class="bloque"><div class="kpis"><div><b>${abiertas.length}</b>incidencias abiertas</div><div><b>${semana.length}</b>tareas esta semana</div><div><b>${eur(coste)}</b>coste previsto</div></div></div>
+      <div class="bloque"><div class="eti">Incidencias abiertas</div>${abiertas.map(i => filaInc(i, true)).join('') || '<p class="nota">Ninguna.</p>'}</div>
+      <div class="bloque"><div class="eti">Preventivo vencido y de esta semana</div>${semana.sort((a, b) => a.x.dias - b.x.dias).map(({ p, x }) => `<div class="prev"><div><b>${x.t}</b><div class="c2">${p.nombre} · ${x.prov}</div></div><div class="der2">${chip(EST_PREV[x.est][0], EST_PREV[x.est][1])}<div class="c2">${cuando(x.dias)}</div><button data-a="hecho" data-k="${x.k}">Hecho hoy</button></div></div>`).join('')}</div>
+      <div class="bloque"><div class="eti">Proveedores</div>${PROVEEDORES.map(v => { const n = DB.inc.filter(i => i.prov === v && i.est !== 'resuelta').length; return `<div class="fila"><span>${v}</span><span class="c2">${n ? n + ' abierta' + (n > 1 ? 's' : '') : '—'}</span></div>`; }).join('')}</div>`;
+  }
+  if (tabG === 'prop') {
+    const filas = PROPS.map(p => ({ p, l: liquidacion(p, mesVista.y, mesVista.m) }));
+    return `<div class="bloque">${navMes()}${filas.map(({ p, l }) => `<div class="fila"><span>${p.nombre}<div class="c2">bruto ${eur(l.bruto)} · gastos ${eur(l.airbnb + l.gestion + l.limp + l.mant)}</div></span><b>${eur(l.neto)}</b></div>`).join('')}
+      <div class="fila total"><span>Total a propietarios</span><b>${eur(filas.reduce((s, x) => s + x.l.neto, 0))}</b></div>
+      <div class="fila"><span>Ingresos de gestión</span><b>${eur(filas.reduce((s, x) => s + x.l.gestion, 0))}</b></div>
+      <p class="nota" style="margin-top:8px">Pulsa una villa para ver su liquidación detallada y enviarla.</p></div>`;
+  }
+  return `<div class="bloque"><div class="eti">Próximas llegadas</div><div class="reservas">${proximas()}</div></div>
+    <div class="bloque"><div class="eti">Ocupación real · próximos 90 días</div>${canales()}</div>`;
+}
+function enganchar(f) {
+  f.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a, inc = DB.inc.find(i => i.id === +b.dataset.i);
+    if (a === 'mPrev') { mesVista.m--; if (mesVista.m < 0) { mesVista.m = 11; mesVista.y--; } return pintarFicha(); }
+    if (a === 'mNext') { mesVista.m++; if (mesVista.m > 11) { mesVista.m = 0; mesVista.y++; } return pintarFicha(); }
+    if (a === 'curso') inc.est = 'en curso';
+    if (a === 'resolver') inc.est = 'resuelta';
+    if (a === 'hecho') DB.prev[b.dataset.k] = hoyISO();
+    if (a === 'limp') DB.limp[b.dataset.k] = 'hecha';
+    if (a === 'liq') DB.liq[b.dataset.k] = hoyISO();
+    if (a === 'ver') { seleccionar(b.dataset.p); tab = 'mant'; pintarFicha(); entrarInterior(b.dataset.p); return; }
+    if (a === 'crear') {
+      const t = document.getElementById('nT').value.trim(); if (!t) { document.getElementById('nT').focus(); return; }
+      DB.inc.push({ id: DB.n++, prop: sel, sala: document.getElementById('nS').value, t, pri: document.getElementById('nP').value, est: 'abierta',
+        prov: document.getElementById('nV').value, f: hoyISO(), coste: +document.getElementById('nC').value || 0, nota: '' });
+    }
+    refrescar();
+  });
+}
+function proximas() {
+  const t = []; for (const p of PROPS) for (const r of p.reservas) if (r.a >= HOY) t.push({ p, r });
+  return t.sort((a, b) => a.r.a - b.r.a).slice(0, 6).map(({ p, r }) =>
+    `<div class="res"><span style="background:${CANAL[r.canal]}"></span><div>${p.nombre}<div class="c2">${fcorta(r.a)} · ${r.nombre} · ${r.noches} noches</div></div><div class="imp">${eur(r.imp)}</div></div>`).join('');
+}
+function canales() {
+  return PROPS.map(p => { const o = ocup90(p); return `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${p.nombre}</span><b>${o.pct} %</b></div>
+    <div style="height:6px;background:#eee;margin-top:4px"><div style="height:6px;width:${o.pct}%;background:${COL.ocupada}"></div></div></div>`; }).join('')
+    + `<p class="nota" style="margin-top:6px">Leído de su web el ${DISPO.consultado}. Las noches libres son las que hay que vender: campañas, web directa y WhatsApp.</p>`;
+}
+
+function calendario(p) {
+  const { y, m } = mesVista; const primero = new Date(y, m, 1); const dias = new Date(y, m + 1, 0).getDate();
+  let html = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<div class="d">${x}</div>`).join('');
+  const hueco = (primero.getDay() + 6) % 7; for (let i = 0; i < hueco; i++) html += '<div class="c v"></div>';
+  for (let i = 1; i <= dias; i++) {
+    const f = new Date(y, m, i); let barras = '';
+    for (const r of p.reservas) {
+      const dentro = f >= r.a && f <= r.b; if (!dentro) continue;
+      const ini = mismoDia(f, r.a), fin = mismoDia(f, r.b);
+      barras += `<span class="r ${ini ? 'ini' : ''} ${fin ? 'fin' : ''}" style="background:${CANAL[r.canal]}" title="${r.nombre} · ${r.canal}"></span>`;
+    }
+    const cc = p.dia[clave(f)]; if (cc === 2) barras += `<span class="r" style="background:#c9cdd0"></span>`;
+    html += `<div class="c ${mismoDia(f, HOY) ? 'hoyc' : ''} ${cc === undefined ? 'sd' : ''}">${i}${barras}</div>`;
+  }
+  return html;
+}
+function seleccionar(id) {
+  if (MODO === 'ops') return opsSel(id);
+  salirInterior(); sel = id; document.getElementById('bInterior').style.display = ''; const p = PROPS.find(x => x.id === id);
+  document.getElementById('bTodas').classList.remove('on');
+  const v = vistaDe(id); volar(v.cam, v.mira);
+  pintarLista(); pintarFicha();
+}
+document.getElementById('bTodas').onclick = () => {
+  salirInterior(); document.getElementById('bInterior').style.display = 'none'; sel = null; document.getElementById('bTodas').classList.add('on');
+  volar(VISTA_GENERAL.cam, VISTA_GENERAL.mira); pintarLista(); pintarFicha();
+};
+document.getElementById('bInterior').onclick = () => { if (INTERIOR) { salirInterior(); const v = vistaDe(sel); volar(v.cam, v.mira); } else if (sel) entrarInterior(sel); };
+document.getElementById('bGirar').onclick = (e) => { girar = !girar; e.target.classList.toggle('on', girar); controls.autoRotate = girar; };
+controls.autoRotateSpeed = 0.8;
+
+/* Bucle */
+function tam() { const r = centro.getBoundingClientRect(); renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', tam); tam();
+const v3 = new THREE.Vector3(); let t0 = performance.now();
+function bucle(t) {
+  requestAnimationFrame(bucle);
+  if (objetivoCam) {
+    camera.position.lerp(objetivoCam, 0.06); controls.target.lerp(objetivoMira, 0.06);
+    if (camera.position.distanceTo(objetivoCam) < 0.3) objetivoCam = null;
+  }
+  controls.update();
+  const r = centro.getBoundingClientRect();
+  for (const p of PROPS) {
+    v3.copy(ANCLAS[p.id]); v3.y += 1.6; v3.project(camera);
+    const el = ROT[p.id], vis = v3.z < 1 && (!sel || sel === p.id || (camera.position.distanceTo(ANCLAS[p.id]) < 90));
+    el.style.display = vis ? '' : 'none';
+    el.style.left = ((v3.x + 1) / 2 * r.width) + 'px'; el.style.top = ((1 - v3.y) / 2 * r.height) + 'px';
+    el.style.opacity = sel && sel !== p.id ? 0.55 : 1;
+  }
+  for (const e of ETQ_INT) { v3.copy(e.v).project(camera); e.el.style.left = ((v3.x + 1) / 2 * r.width) + 'px'; e.el.style.top = ((1 - v3.y) / 2 * r.height) + 'px'; }
+  if (INTERIOR) for (const p of PROPS) ROT[p.id].style.display = 'none';
+  opsFrame(t);
+  renderer.render(scene, camera);
+}
+/* ═════════════ OPERACIONES DEL DÍA ═════════════
+   Salidas y entradas: las reales de su web. Equipos, horarios, trayectos y lavandería: datos de ejemplo. */
+let MODO = 'prop';
+const H = (h, m = 0) => h * 60 + m;
+const hhmm = (x) => { x = Math.round(x); return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+const DIA0 = H(8), DIA1 = H(20);
+const EQ = [
+  { id: 'carmen', nombre: 'Equipo Carmen', corto: 'Carmen', rol: 'limpieza', col: '#2f5d7c', pers: '2 personas' },
+  { id: 'yurena', nombre: 'Equipo Yurena', corto: 'Yurena', rol: 'limpieza', col: '#9a5b4f', pers: '2 personas' },
+  { id: 'laura', nombre: 'Laura', corto: 'Laura', rol: 'revision', col: '#a8894f', pers: 'revisión y llegadas' },
+  { id: 'jonay', nombre: 'Jonay', corto: 'Jonay', rol: 'mant', col: '#5d8a5e', pers: 'mantenimiento' },
+];
+const eqDe = (id) => EQ.find(e => e.id === id);
+const propDe = (id) => PROPS.find(p => p.id === id);
+const nomP = (id) => id === 'base' ? 'la lavandería' : propDe(id).nombre;
+const T_ZONA = { 'Abama|Costa Adeje': 24, 'Abama|La Caleta': 22, 'Costa Adeje|La Caleta': 10, 'Base|Abama': 25, 'Base|Costa Adeje': 8, 'Base|La Caleta': 12 };
+const zonaDe = (id) => id === 'base' ? 'Base' : propDe(id).zona;
+function viaje(a, b) {
+  if (a === b) return 0; const x = zonaDe(a), y = zonaDe(b);
+  if (x === y) return x === 'La Caleta' ? 3 : 7;
+  return T_ZONA[x + '|' + y] ?? T_ZONA[y + '|' + x] ?? 15;
+}
+const durLimp = (p) => p.tipo === 'Villa' ? 110 + p.hab * 25 : p.atico ? 120 : 90;
+const TIPO = { limpieza: 'Limpieza', revision: 'Revisión', prep: 'Preparación', repaso: 'Repaso', mant: 'Mantenimiento' };
+const CHECK = {
+  limpieza: ['Fotos del estado al llegar', 'Ropa de cama y toallas', 'Baños desinfectados', 'Cocina y nevera', 'Suelos y terrazas', 'Piscina y tumbonas', 'Amenities y pack de bienvenida', 'Fotos finales'],
+  revision: ['Recorrido completo con fotos', 'Aire y luces', 'Inventario revisado', 'Código de la puerta cambiado'],
+  prep: ['Aire a 23 °C', 'Pack de bienvenida', 'Piscina revisada', 'Código enviado al huésped'],
+  repaso: ['Toallas cambiadas', 'Baños', 'Cocina', 'Basura fuera'],
+  mant: ['Foto antes', 'Arreglo', 'Foto después', 'Coste anotado'],
+};
+const ETQ = {
+  ocupada: ['Huéspedes dentro', '#2f5d7c'], salida: ['Pendiente de limpieza', '#b5452f'], limpiando: ['Limpiando', '#b5832b'],
+  revision: ['En revisión', '#7a6a9a'], lista: ['Lista para entrar', '#5d8a5e'], dentro: ['Huéspedes dentro', '#2f5d7c'],
+  preparar: ['Entra hoy · por preparar', '#b5452f'], preparando: ['Preparando la llegada', '#b5832b'], repaso: ['Repaso en curso', '#b5832b'],
+  libre: ['Libre', '#a49c8f'], bloqueada: ['No disponible', '#9aa0a4'],
+};
+const OPS = { dia: null, t: DIA0, play: false, vel: 8, plan: null, st: null, planificado: false, avisos: new Set(), extra: [], selP: null, pest: 'act', movil: 'carmen', cache: {}, dibujo: 0 };
+
+/* Tareas del día a partir de las salidas y entradas reales */
+function tareasDia(D) {
+  const T = [], EV = [];
+  for (const p of PROPS) {
+    const sale = p.reservas.find(r => mismoDia(r.b, D)), entra = p.reservas.find(r => mismoDia(r.a, D) && !r.enCurso);
+    const dentro = p.reservas.find(r => r.a < D && r.b > D);
+    const ev = { p, sale, entra, dentro, hs: sale ? H(11, 15) + hash(p.id + 's' + D.getTime()) % 55 : null, he: entra ? H(15, 5) + hash(p.id + 'e' + D.getTime()) % 150 : null };
+    EV.push(ev);
+    if (sale) {
+      T.push({ id: p.id + 'L', tipo: 'limpieza', rol: 'limpieza', p, ev, desde: H(12), hasta: entra ? H(15) : H(19), dur: durLimp(p) });
+      T.push({ id: p.id + 'R', tipo: 'revision', rol: 'revision', p, ev, dep: p.id + 'L', desde: H(12), hasta: entra ? H(15) : H(20), dur: 25 });
+    }
+    if (entra && !sale) T.push({ id: p.id + 'P', tipo: 'prep', rol: 'revision', p, ev, desde: H(9), hasta: H(14, 45), dur: p.tipo === 'Villa' ? 50 : 35 });
+    if (dentro && !sale && Math.round((D - dentro.a) / 864e5) % 3 === 2)
+      T.push({ id: p.id + 'Rp', tipo: 'repaso', rol: 'limpieza', p, ev, desde: H(10), hasta: H(13, 30), dur: p.tipo === 'Villa' ? 100 : 60 });
+  }
+  const PR = { alta: 0, media: 1, baja: 2 };
+  for (const i of DB.inc.filter(i => i.est !== 'resuelta').sort((a, b) => PR[a.pri] - PR[b.pri]).slice(0, 4)) {
+    const p = propDe(i.prop), ev = EV.find(e => e.p === p), conGente = ev.dentro || ev.entra;
+    T.push({ id: 'M' + i.id, tipo: 'mant', rol: 'mant', p, ev, inc: i, desde: conGente ? H(10) : H(9), hasta: conGente ? H(13) : H(18), dur: 45 + hash('m' + i.id) % 40 });
+  }
+  return { T, EV };
+}
+
+/* Planificador: hora límite primero, el equipo que llega antes, y junta equipos si no da tiempo */
+function planificar() {
+  const t0 = performance.now(), { T } = OPS.plan;
+  for (const t of T) { delete t.ini; delete t.fin; delete t.eqs; t.tarde = false; t.pareja = false; }
+  const st = {}; for (const e of EQ) st[e.id] = { libre: H(8, 30), en: 'base', bloques: [] };
+  const poner = (e, via, ini, fin, t) => { const s = st[e.id];
+    if (via) s.bloques.push({ tipo: 'viaje', ini: ini - via, fin: ini, de: s.en, a: t.p.id, e });
+    s.bloques.push({ tipo: t.tipo, ini, fin, t, e }); s.libre = fin; s.en = t.p.id; };
+  const unico = (lista, t) => lista.map(e => { const v = viaje(st[e.id].en, t.p.id), ini = Math.max(st[e.id].libre + v, t.desde); return { eqs: [e], vias: [v], ini, fin: ini + t.dur }; });
+  const elegir = (t, opc) => {
+    opc.sort((x, y) => (x.fin > t.hasta) - (y.fin > t.hasta) || !!x.pareja - !!y.pareja || x.fin - y.fin);
+    const o = opc[0]; Object.assign(t, { ini: o.ini, fin: o.fin, eqs: o.eqs.map(e => e.id), tarde: o.fin > t.hasta, pareja: !!o.pareja });
+    o.eqs.forEach((e, k) => poner(e, o.vias[k], o.ini, o.fin, t));
+  };
+  const limp = EQ.filter(e => e.rol === 'limpieza');
+  for (const t of T.filter(t => t.rol === 'limpieza').sort((a, b) => a.hasta - b.hasta || a.desde - b.desde)) {
+    const opc = unico(limp, t);
+    const vs = limp.map(e => viaje(st[e.id].en, t.p.id)), ini = Math.max(t.desde, ...limp.map((e, k) => st[e.id].libre + vs[k]));
+    opc.push({ eqs: limp, vias: vs, ini, fin: ini + Math.round(t.dur * 0.55), pareja: true });
+    elegir(t, opc);
+  }
+  for (const t of T.filter(t => t.dep)) t.desde = T.find(x => x.id === t.dep).fin;
+  for (const t of T.filter(t => t.rol === 'revision').sort((a, b) => a.desde - b.desde || a.hasta - b.hasta)) elegir(t, unico([eqDe('laura')], t));
+  const PR = { alta: 0, media: 1, baja: 2 };
+  const pend = T.filter(t => t.rol === 'mant'), jon = eqDe('jonay');
+  while (pend.length) { // primero lo urgente; a igual prioridad, la casa más cercana
+    const en = st.jonay.en; pend.sort((a, b) => PR[a.inc.pri] - PR[b.inc.pri] || viaje(en, a.p.id) - viaje(en, b.p.id) || a.desde - b.desde);
+    const t = pend.shift(); elegir(t, unico([jon], t)); }
+  for (const e of EQ) { const s = st[e.id]; if (s.en !== 'base') s.bloques.push({ tipo: 'viaje', ini: s.libre, fin: s.libre + viaje(s.en, 'base'), de: s.en, a: 'base', e }); }
+  OPS.st = st; OPS.planificado = true; OPS.ms = Math.max(1, Math.round(performance.now() - t0));
+  OPS.carretera = EQ.reduce((n, e) => n + st[e.id].bloques.filter(b => b.tipo === 'viaje').reduce((s, b) => s + b.fin - b.ini, 0), 0);
+  construirRutas(); construirTL(); OPS.cache = {};
+}
+
+/* Lo que va pasando durante el día */
+function eventos() {
+  const { T, EV } = OPS.plan, E = [];
+  const L = T.filter(t => t.tipo === 'limpieza' || t.tipo === 'repaso');
+  const juegos = L.reduce((s, t) => s + t.p.hab, 0), toallas = L.reduce((s, t) => s + t.p.pax * 3 + (t.p.tipo === 'Villa' ? t.p.pax * 2 : 0), 0);
+  if (L.length && OPS.planificado) E.push({ t: H(8, 25), txt: `Furgonetas cargadas en la lavandería: <b>${juegos} juegos de cama</b> y <b>${toallas} toallas</b>` });
+  for (const ev of EV) {
+    if (ev.sale) E.push({ t: ev.hs, p: ev.p, txt: `<b>${ev.p.nombre}</b>: los huéspedes han salido · llaves en el cajetín` });
+    if (ev.entra) E.push({ t: ev.he, p: ev.p, txt: `<b>${ev.p.nombre}</b>: huéspedes dentro · check-in online completado · ${ev.entra.noches} noches` });
+  }
+  if (OPS.planificado) for (const e of EQ) for (const b of OPS.st[e.id].bloques) {
+    if (b.tipo === 'viaje') { E.push({ t: b.ini, p: b.a === 'base' ? null : propDe(b.a), txt: `<b>${e.corto}</b> sale hacia ${nomP(b.a)} · ${b.fin - b.ini} min de trayecto` }); continue; }
+    const p = b.t.p, h = hash(p.id + e.id);
+    const ini = { limpieza: `empieza la limpieza de ${p.nombre}${b.t.pareja ? ' junto al otro equipo, para llegar a tiempo' : ''}`, revision: `empieza la revisión de ${p.nombre}`,
+      prep: `empieza a preparar ${p.nombre} para la llegada`, repaso: `empieza el repaso de ${p.nombre}`, mant: `llega a ${p.nombre} para «${b.t.inc?.t}»` }[b.tipo];
+    const fin = { limpieza: `<b>${e.corto}</b> terminó ${p.nombre} · ${22 + h % 20} fotos subidas${h % 3 === 0 && p.tipo === 'Villa' ? ' · faltan 2 toallas de piscina, avisada la lavandería' : ''}`,
+      revision: `<b>Laura</b> revisó ${p.nombre}: todo correcto${b.t.ev.entra ? ' · WhatsApp automático al huésped: «su casa está lista»' : ' · lista para la próxima reserva'}`,
+      prep: `<b>${p.nombre}</b> lista para la llegada: aire a 23 °C, pack de bienvenida y piscina revisada`,
+      repaso: `<b>${e.corto}</b> hizo el repaso de ${p.nombre} mientras los huéspedes estaban fuera`,
+      mant: `<b>Jonay</b> resolvió «${b.t.inc?.t}» en ${p.nombre} · foto del arreglo enviada al propietario` }[b.tipo];
+    E.push({ t: b.ini, p, txt: `<b>${e.corto}</b> ${ini}` }); E.push({ t: b.fin, p, txt: fin });
+  }
+  return E.concat(OPS.extra).sort((a, b) => a.t - b.t);
+}
+
+/* Estado de cada casa en el minuto m */
+const nomEq = (t) => t.eqs ? t.eqs.map(id => eqDe(id).corto).join(' y ') : 'sin equipo';
+function etapa(p, m) {
+  const { T, EV } = OPS.plan, ev = EV.find(e => e.p === p), TT = T.filter(t => t.p === p);
+  const L = TT.find(t => t.tipo === 'limpieza'), R = TT.find(t => t.tipo === 'revision'), P = TT.find(t => t.tipo === 'prep'), Rp = TT.find(t => t.tipo === 'repaso');
+  const hecho = (t) => t && t.fin != null && m >= t.fin, curso = (t) => t && t.ini != null && m >= t.ini && m < t.fin, pct = (t) => (m - t.ini) / (t.fin - t.ini);
+  if (ev.entra && m >= ev.he) return { k: 'dentro', det: `Llegaron a las ${hhmm(ev.he)} · ${ev.entra.noches} noches`, paso: 5, pasos: L ? null : ['Preparación', 'Lista', 'Entrada'] };
+  if (L) {
+    if (m < ev.hs) return { k: 'ocupada', det: `Salida a las 12:00${ev.entra ? ' · entra otra reserva hoy' : ''}`, paso: 0 };
+    if (curso(L)) return { k: 'limpiando', det: `${nomEq(L)} · termina ${hhmm(L.fin)}`, paso: 1, pct: pct(L) };
+    if (!hecho(L)) return { k: 'salida', det: `Salieron a las ${hhmm(ev.hs)} · ${L.ini != null ? 'limpieza a las ' + hhmm(L.ini) : 'sin equipo asignado'}`, paso: 1 };
+    if (!hecho(R)) return { k: 'revision', det: curso(R) ? 'Laura revisando con fotos' : `Revisión a las ${R.ini != null ? hhmm(R.ini) : '—'}`, paso: 2, pct: curso(R) ? pct(R) : null };
+    return { k: 'lista', det: ev.entra ? 'Entrada desde las 15:00' : 'Lista para la próxima reserva', paso: 4 };
+  }
+  if (P) {
+    const pasos = ['Preparación', 'Lista', 'Entrada'];
+    if (curso(P)) return { k: 'preparando', det: `Laura · termina ${hhmm(P.fin)}`, paso: 0, pct: pct(P), pasos };
+    if (!hecho(P)) return { k: 'preparar', det: `Entran hoy · ${P.ini != null ? 'preparación a las ' + hhmm(P.ini) : 'sin asignar'}`, paso: 0, pasos };
+    return { k: 'lista', det: 'Preparada · entrada desde las 15:00', paso: 1, pasos };
+  }
+  if (curso(Rp)) return { k: 'repaso', det: `${nomEq(Rp)} · termina ${hhmm(Rp.fin)}`, paso: -1, pct: pct(Rp) };
+  const c = p.dia[clave(OPS.dia)];
+  if (c === 1) return { k: 'ocupada', det: Rp ? (hecho(Rp) ? 'Repaso hecho hoy' : (Rp.ini != null ? `Repaso a las ${hhmm(Rp.ini)}` : 'Toca repaso · sin asignar')) : 'Sin movimiento hoy', paso: -1 };
+  return { k: c === 2 ? 'bloqueada' : 'libre', det: 'Sin movimiento hoy', paso: -1 };
+}
+
+/* ───── 3D: lavandería, furgonetas, rutas y anillos de estado ───── */
+const BASE_POS = new THREE.Vector3(6, 0, 15);
+const LAV = new THREE.Group();
+caja(LAV, 12, 1.6, 9, 0, -1.6, 0, MAT.base); caja(LAV, 8, 2.8, 5.5, 0, 0, -1, MAT.blanco); caja(LAV, 8.2, 0.25, 5.7, 0, 2.8, -1, MAT.piedra);
+caja(LAV, 2.6, 2.1, 0.1, -1.6, 0, 1.8, MAT.piedraOsc); caja(LAV, 2.6, 2.1, 0.1, 1.6, 0, 1.8, MAT.piedraOsc);
+LAV.position.set(BASE_POS.x, 1.2, BASE_POS.z); LAV.scale.setScalar(0.78); LAV.visible = false; scene.add(LAV);
+const rotBase = document.createElement('div'); rotBase.className = 'rotulo base'; rotBase.innerHTML = 'Lavandería y almacén<small>Adeje · salida de los equipos</small>'; rotBase.style.display = 'none'; capa.appendChild(rotBase);
+
+function parada(id, k = 0) {
+  const off = (k - 1.5) * 3.4;
+  if (id === 'base') return new THREE.Vector3(BASE_POS.x + off, 1.2, BASE_POS.z + 6.5);
+  const p = propDe(id); return new THREE.Vector3(p.pos[0] + off, 1.2, p.pos[2] + 13.5);
+}
+const VANS = {};
+for (const e of EQ) {
+  const g = new THREE.Group(), carro = M('#fbfbf9', { roughness: 0.35, metalness: 0.1 });
+  caja(g, 2.4, 1.3, 1.25, -0.15, 0.3, 0, carro); caja(g, 0.75, 0.85, 1.22, 1.35, 0.3, 0, carro);
+  caja(g, 0.06, 0.5, 1.05, 1.74, 0.62, 0, MAT.vidrioOsc, false); caja(g, 0.5, 0.42, 0.05, 1.3, 0.75, 0.62, MAT.vidrioOsc, false); caja(g, 0.5, 0.42, 0.05, 1.3, 0.75, -0.62, MAT.vidrioOsc, false);
+  caja(g, 2.42, 0.16, 1.27, -0.15, 0.95, 0, M(e.col, { roughness: 0.5 }), false);
+  for (const [x, z] of [[-0.85, 0.58], [-0.85, -0.58], [1.15, 0.58], [1.15, -0.58]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 16), MAT.negro); w.rotation.x = Math.PI / 2; w.position.set(x, 0.27, z); g.add(w); }
+  g.scale.setScalar(1.55); g.visible = false; scene.add(g);
+  const el = document.createElement('div'); el.className = 'rotulo van'; el.style.borderColor = e.col; el.style.display = 'none'; capa.appendChild(el);
+  VANS[e.id] = { g, el };
+}
+const CURVAS = new Map();
+function curvaDe(b) {
+  if (CURVAS.has(b)) return CURVAS.get(b);
+  const k = EQ.indexOf(b.e), A = parada(b.de, k), B = parada(b.a, k), d = B.clone().sub(A);
+  let c;
+  if (d.length() < 0.5) c = new THREE.QuadraticBezierCurve3(A, A.clone().add(new THREE.Vector3(1.5, 0, 2)), B.clone().add(new THREE.Vector3(0.01, 0, 0)));
+  else { const mid = A.clone().add(B).multiplyScalar(0.5).add(new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(d.length() * 0.12 + (k - 1.5) * 1.6)); c = new THREE.QuadraticBezierCurve3(A, mid, B); }
+  CURVAS.set(b, c); return c;
+}
+const suave = (k) => k * k * (3 - 2 * k);
+function posEquipo(e, m) {
+  const k = EQ.indexOf(e); let en = 'base';
+  for (const b of OPS.st[e.id].bloques) {
+    if (m < b.ini) break;
+    if (b.tipo === 'viaje') { if (m < b.fin) { const c = curvaDe(b), u = suave((m - b.ini) / (b.fin - b.ini)); return { p: c.getPoint(u), dir: c.getTangent(u), b }; } en = b.a; }
+    else { en = b.t.p.id; if (m < b.fin) return { p: parada(en, k), b }; }
+  }
+  return { p: parada(en, k), b: null, en };
+}
+const RUTAS = new THREE.Group(); RUTAS.visible = false; scene.add(RUTAS);
+function construirRutas() {
+  while (RUTAS.children.length) { const l = RUTAS.children.pop(); l.geometry.dispose(); l.material.dispose(); }
+  CURVAS.clear();
+  for (const e of EQ) for (const b of OPS.st[e.id].bloques) if (b.tipo === 'viaje') {
+    const pts = curvaDe(b).getPoints(60).map(v => v.clone().setY(1.32));
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: e.col, dashSize: 1.3, gapSize: 0.8, transparent: true, opacity: 0.85 }));
+    l.computeLineDistances(); g.setDrawRange(0, 0); l.userData = { b, n: pts.length }; RUTAS.add(l);
+  }
+  OPS.dibujo = performance.now();
+}
+const ANILLOS = [];
+{ const hechos = new Map();
+  for (const p of PROPS) {
+    const g = GRUPOS[p.id]; if (hechos.has(g)) { hechos.get(g).props.push(p); continue; }
+    const bx = new THREE.Box3().setFromObject(g), c = bx.getCenter(new THREE.Vector3()), s = bx.getSize(new THREE.Vector3()), r = Math.max(s.x, s.z) / 2 + 1.5;
+    const m = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.55, 120), new THREE.MeshBasicMaterial({ color: '#888', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.position.set(c.x, 1.3, c.z); m.visible = false; scene.add(m);
+    const a = { m, props: [p], vivo: false }; hechos.set(g, a); ANILLOS.push(a);
+  } }
+
+/* ───── Interfaz ───── */
+const DIAS_OPS = (() => { const s = new Set(); for (const p of PROPS) for (const r of p.reservas) { if (r.b > HOY && r.b <= FIN_DATOS) s.add(+r.b); if (r.a > HOY && !r.enCurso) s.add(+r.a); }
+  return [...s].sort((a, b) => a - b).map(x => new Date(x)); })();
+function diaPorDefecto() {
+  let mejor = DIAS_OPS[0], n = -1;
+  for (const d of DIAS_OPS.filter(d => d - HOY <= 30 * 864e5)) { const k = tareasDia(d).T.filter(t => t.rol !== 'mant').length; if (k > n) { n = k; mejor = d; } }
+  return mejor;
+}
+function cargarDia(d) {
+  Object.assign(OPS, { dia: d, t: DIA0, play: false, planificado: false, st: null, avisos: new Set(), extra: [], cache: {} });
+  OPS.plan = tareasDia(d);
+  while (RUTAS.children.length) { const l = RUTAS.children.pop(); l.geometry.dispose(); l.material.dispose(); }
+  construirTL(); pintarOps(true); if (OPS.vista === 'tablero' && MODO === 'ops') pintarTablero();
+}
+const pctDia = (m) => ((m - DIA0) / (DIA1 - DIA0) * 100).toFixed(3) + '%';
+const corto = (p) => p.nombre.replace('Villa ', '').replace('Seafront ', '');
+function construirTL() {
+  const el = document.getElementById('tl'), { T, EV } = OPS.plan;
+  let html = `<div class="cab"><span>Plan del día · equipos y trayectos</span><span>${OPS.planificado ? `Calculado en ${OPS.ms} ms · ${OPS.carretera} min de carretera en total` : 'Pulsa «Organizar el día» y se reparte solo'}</span></div>
+    <div class="horas" data-scrub>${Array.from({ length: 13 }, (_, i) => `<span style="left:${pctDia(H(8 + i))}">${8 + i}:00</span>`).join('')}</div>`;
+  const marcas = Array.from({ length: 11 }, (_, i) => `<span class="marca" style="left:${pctDia(H(9 + i))}"></span>`).join('');
+  const hitos = EV.map(ev => (ev.sale ? `<span class="blq sal" title="${ev.p.nombre} · salida ${hhmm(ev.hs)}" style="left:${pctDia(ev.hs)};background:#b5452f"></span>` : '') + (ev.entra ? `<span class="blq ent" title="${ev.p.nombre} · entrada ${hhmm(ev.he)}" style="left:${pctDia(ev.he)};background:#2f5d7c"></span>` : '')).join('');
+  let i = 0;
+  for (const e of EQ) {
+    const bl = OPS.planificado ? OPS.st[e.id].bloques : [];
+    html += `<div class="f"><div class="nom"><i style="background:${e.col}"></i>${e.corto} <small>${e.pers}</small></div><div class="pista" data-scrub>${marcas}${bl.map(b => {
+      const w = `left:${pctDia(b.ini)};width:calc(${pctDia(b.fin)} - ${pctDia(b.ini)});animation-delay:${(i++) * 45}ms`;
+      if (b.tipo === 'viaje') return `<span class="blq viaje" style="${w}" title="${e.corto} → ${nomP(b.a)} · ${b.fin - b.ini} min"></span>`;
+      return `<span class="blq ${b.t.tarde ? 'tarde' : ''}" data-p="${b.t.p.id}" style="${w};background:${e.col}" title="${TIPO[b.tipo]} · ${b.t.p.nombre} · ${hhmm(b.ini)}–${hhmm(b.fin)}">${corto(b.t.p)} · ${TIPO[b.tipo].toLowerCase()}</span>`;
+    }).join('')}</div></div>`;
+  }
+  if (!OPS.planificado) {
+    const carriles = [];
+    for (const t of T.filter(t => !t.dep).sort((a, b) => a.desde - b.desde)) { let c = carriles.find(c => c.fin <= t.desde); if (!c) carriles.push(c = { fin: 0, ts: [] }); c.ts.push(t); c.fin = t.desde + t.dur + 5; }
+    carriles.forEach((c, k) => { html += `<div class="f"><div class="nom">${k ? '' : `<i style="background:#c9c2b6"></i>Sin asignar <small>${T.length} tareas</small>`}</div><div class="pista" data-scrub>${marcas}${c.ts.map(t =>
+      `<span class="blq hueco" data-p="${t.p.id}" style="left:${pctDia(t.desde)};width:calc(${pctDia(t.desde + t.dur)} - ${pctDia(t.desde)})" title="${TIPO[t.tipo]} · ${t.p.nombre} · antes de las ${hhmm(t.hasta)}">${corto(t.p)} · ${TIPO[t.tipo].toLowerCase()}</span>`).join('')}</div></div>`; });
+  }
+  html += `<div class="f"><div class="nom"><i style="background:#2f5d7c"></i>Huéspedes <small>salen · entran</small></div><div class="pista" data-scrub>${marcas}${hitos}</div></div>
+    <div class="ahora" id="tlAhora" style="left:0"><b>08:00</b></div>`;
+  el.innerHTML = html;
+  const pista = el.querySelector('.pista');
+  OPS.tlGeo = () => { const r = pista.getBoundingClientRect(), rr = el.getBoundingClientRect(); return { x0: r.left - rr.left, w: r.width, left: r.left }; };
+}
+function pintarBarra() {
+  document.getElementById('opsDia').textContent = OPS.dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('opsReloj').textContent = hhmm(OPS.t);
+  document.getElementById('opsPlay').textContent = OPS.play ? '❚❚ Pausa' : (OPS.t >= DIA1 ? '↺ Repetir el día' : (OPS.planificado ? '2 · ▶ Ver el día' : '2 · ▶ Ver el día'));
+  document.getElementById('opsVel').textContent = OPS.vel === 8 ? 'Normal' : 'Rápido';
+  const b = document.getElementById('opsPlan'); b.textContent = OPS.planificado ? '✓ Día organizado · rehacer' : '1 · Organizar el día'; b.classList.toggle('hecho', OPS.planificado);
+  const g = OPS.tlGeo && OPS.tlGeo(), a = document.getElementById('tlAhora');
+  if (g && a) { a.style.left = (g.x0 + g.w * (OPS.t - DIA0) / (DIA1 - DIA0)) + 'px'; a.firstElementChild.textContent = hhmm(OPS.t); }
+}
+const paso5 = (e) => e.paso < 0 ? '' : `<div class="etapas" style="grid-template-columns:repeat(${(e.pasos || [1, 2, 3, 4, 5]).length},1fr)">${(e.pasos || ['Salida', 'Limpieza', 'Revisión', 'Lista', 'Entrada']).map((n, i) => `<div><i class="${i < e.paso ? 'ok' : i === e.paso && e.pct != null ? 'act' : ''}"></i><span>${n}</span></div>`).join('')}</div>`;
+function pintarOpsIzq() {
+  const { T, EV } = OPS.plan, m = OPS.t;
+  const tardes = T.filter(t => t.tarde).length;
+  let html = `<div class="bloque"><div class="eti">Resumen del día</div><div class="hoy hoy4">
+      <div><b>${EV.filter(e => e.sale).length}</b><span>salidas</span></div><div><b>${EV.filter(e => e.entra).length}</b><span>entradas</span></div>
+      <div><b>${T.filter(t => t.tipo === 'limpieza' || t.tipo === 'repaso').length}</b><span>limpiezas</span></div><div><b>${T.filter(t => t.tipo === 'mant').length}</b><span>arreglos</span></div></div>
+      <p class="nota" style="margin-top:10px">${OPS.planificado ? (tardes ? `<span style="color:#b5452f">${tardes} tarea${tardes > 1 ? 's' : ''} no llega${tardes > 1 ? 'n' : ''} a la hora de entrada.</span>` : 'Todas las casas llegan a tiempo a su entrada.') + ` ${OPS.carretera} min de carretera repartidos entre 4 personas.` : 'Las tareas salen solas de las salidas y entradas del día. Falta repartirlas.'}</p></div>`;
+  const filas = PROPS.map(p => ({ p, e: etapa(p, m) })).sort((a, b) => (b.e.paso >= 0) - (a.e.paso >= 0));
+  let sep = false;
+  for (const { p, e } of filas) {
+    if (e.paso < 0 && !sep) { sep = true; html += '<div class="zona">Sin salida ni entrada hoy</div>'; }
+    const [txt, col] = ETQ[e.k];
+    html += `<div class="prop op ${OPS.selP === p.id ? 'sel' : ''}" data-id="${p.id}"><span class="p" style="background:${col}"></span>
+      <div><div class="n">${p.nombre}</div><div class="z"><span style="color:${col};font-weight:600">${txt}</span> · ${e.det}</div>
+      ${e.pct != null && e.paso < 0 ? `<div class="barrita"><i style="width:${Math.round(e.pct * 100)}%"></i></div>` : ''}${paso5(e)}</div><div class="o">${p.zona}</div></div>`;
+  }
+  return html;
+}
+function pintarOpsDer() {
+  const tabs = [['act', 'Actividad'], ['movil', 'Móvil del equipo'], ['lav', 'Lavandería']];
+  let html = `<div class="tabs">${tabs.map(([k, t]) => `<button data-x="pest" data-v="${k}" class="${OPS.pest === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const m = OPS.t, { T } = OPS.plan;
+  if (OPS.pest === 'act') {
+    html += '<div class="bloque">';
+    if (!OPS.planificado) html += `<div class="alerta info"><b>${T.length} tareas sin repartir</b><br>${[['limpieza', 'limpieza', 'limpiezas'], ['prep', 'llegada que preparar', 'llegadas que preparar'], ['repaso', 'repaso', 'repasos'], ['mant', 'arreglo', 'arreglos']].map(([k, a, b]) => { const n = T.filter(t => t.tipo === k).length; return n ? n + ' ' + (n > 1 ? b : a) : ''; }).filter(Boolean).join(' · ')}.<br><button data-x="plan">Organizar el día</button></div>`;
+    for (const t of T.filter(t => t.tarde)) {
+      const av = OPS.avisos.has(t.p.id);
+      html += av ? `<div class="alerta ok"><b>${t.p.nombre}</b>: huésped avisado por WhatsApp · entrada a las 16:00</div>`
+        : `<div class="alerta"><b>${t.p.nombre}</b>: ${TIPO[t.tipo].toLowerCase()} termina a las ${hhmm(t.fin)} y la entrada es a las ${hhmm(t.hasta)}.<br><button data-x="avisar" data-p="${t.p.id}">Avisar al huésped: entrada a las 16:00</button></div>`;
+    }
+    const E = eventos().filter(e => e.t <= m && (!OPS.selP || (e.p && e.p.id === OPS.selP)));
+    if (OPS.selP) html += `<div class="filtro"><span>Solo ${propDe(OPS.selP).nombre}</span><button data-x="sinFiltro">Ver todas</button></div>`;
+    html += `<div class="eti" style="margin-top:6px">En directo</div><div class="feed">${E.reverse().slice(0, 40).map(e => `<div class="ev ${m - e.t < 14 ? 'nuevo' : ''}"><time>${hhmm(e.t)}</time><div>${e.txt}</div></div>`).join('') || `<p class="nota">Aún no ha pasado nada. Pulsa «▶ Ver el día» y verás a los equipos moverse entre las casas.</p>`}</div></div>`;
+  }
+  if (OPS.pest === 'movil') {
+    const e = eqDe(OPS.movil);
+    html += `<div class="bloque"><div class="eqsel">${EQ.map(x => `<button data-x="movil" data-v="${x.id}" class="${x.id === e.id ? 'on' : ''}" style="border-top-color:${x.col}">${x.corto}</button>`).join('')}</div>`;
+    const bl = OPS.planificado ? OPS.st[e.id].bloques.filter(b => b.tipo !== 'viaje') : [];
+    const act = bl.find(b => m >= b.ini && m < b.fin), sig = bl.find(b => b.ini > m), s = OPS.planificado ? posEquipo(e, m) : null;
+    let titulo = 'Sin tareas asignadas', sub = 'Organiza el día para repartirlas', b0 = null;
+    if (act) { titulo = act.t.p.nombre; sub = `${TIPO[act.tipo]} · ${Math.round((m - act.ini) / (act.fin - act.ini) * 100)} % · termina ${hhmm(act.fin)}`; b0 = act; }
+    else if (s && s.b && s.b.tipo === 'viaje') { titulo = 'De camino'; sub = `Hacia ${nomP(s.b.a)} · llega a las ${hhmm(s.b.fin)}`; }
+    else if (sig) { titulo = 'Siguiente: ' + sig.t.p.nombre; sub = `${TIPO[sig.tipo]} a las ${hhmm(sig.ini)}`; b0 = sig; }
+    else if (bl.length) { titulo = 'Día terminado'; sub = `${bl.length} tareas hechas`; }
+    const n = b0 ? CHECK[b0.tipo].length : 0, hechos = act ? Math.floor((m - act.ini) / (act.fin - act.ini) * n) : 0;
+    html += `<div class="movil"><div class="mt"><span>${hhmm(m)}</span><span>TLR · equipo</span></div>
+      <div class="mc"><small>${e.nombre}</small><h3>${titulo}</h3><p>${sub}</p>${act ? `<div class="barrita"><i style="width:${Math.round((m - act.ini) / (act.fin - act.ini) * 100)}%"></i></div>` : ''}</div>
+      <div class="mb">${b0 ? `<div class="eti" style="margin:4px 0 4px">${act ? 'Checklist' : 'Checklist al llegar'}</div>${CHECK[b0.tipo].map((c, i) => `<div class="chk2 ${i < hechos ? 'si' : ''}"><i>${i < hechos ? '✓' : ''}</i>${c}</div>`).join('')}` : ''}
+        <div class="eti" style="margin:12px 0 2px">Ruta de hoy</div>
+        ${bl.map(b => `<div class="ml ${m >= b.fin ? 'hecho' : m >= b.ini ? 'ahora' : ''}"><time>${hhmm(b.ini)}</time><span>${b.t.p.nombre}<br><small style="color:#8f887d">${TIPO[b.tipo]}</small></span><b>${m >= b.fin ? '✓' : m >= b.ini ? 'ahora' : ''}</b></div>`).join('') || '<p class="nota">Sin ruta todavía.</p>'}
+        ${act ? `<details><summary>Reportar incidencia</summary><select id="mIncS">${SALAS(act.t.p).map(x => `<option>${x}</option>`).join('')}</select><input id="mIncT" placeholder="Qué pasa (p. ej. mancha en el sofá)"><button class="mbtn" data-x="mInc">Enviar a la oficina</button></details>` : ''}
+      </div></div><p class="nota" style="text-align:center">Lo que ve el equipo en su móvil. Cada paso que marcan aparece al momento en la oficina.</p></div>`;
+  }
+  if (OPS.pest === 'lav') {
+    const L = T.filter(t => t.tipo === 'limpieza' || t.tipo === 'repaso');
+    let tj = 0, tt = 0, tp = 0;
+    html += `<div class="bloque"><div class="eti">Ropa para hoy</div>${L.map(t => {
+      const p = t.p, j = p.hab, to = p.pax * 3, pi = p.tipo === 'Villa' ? p.pax * 2 : 0; tj += j; tt += to; tp += pi;
+      const est = !OPS.planificado ? ['Sin preparar', '#b5452f'] : m < t.ini ? [`En la furgoneta de ${nomEq(t)}`, '#8a8f93'] : m < t.fin ? ['Cambiando la ropa', '#b5832b'] : ['Sucia, de vuelta a lavandería', '#5d8a5e'];
+      return `<div class="prev"><div><b>${p.nombre}</b><div class="c2">${j} juegos de cama · ${to} toallas${pi ? ' · ' + pi + ' de piscina' : ''}</div></div><div class="der2">${chip(est[0], est[1])}</div></div>`;
+    }).join('') || '<p class="nota">Hoy no hay cambios de ropa.</p>'}
+      ${L.length ? `<div class="fila total"><span>Total que sale de lavandería</span><b>${tj} juegos · ${tt + tp} toallas</b></div>` : ''}</div>
+      <div class="bloque"><div class="eti">Stock en almacén</div>
+      ${[['Juegos de cama', 64, tj * 2], ['Toallas de baño', 210, tt * 2], ['Toallas de piscina', 70, tp * 2], ['Packs de bienvenida', 9, 4]].map(([n, s, min]) => `<div class="fila"><span>${n}</span><span>${s < min ? chip('Pedir', '#b5452f') + ' ' : ''}<b>${s}</b> <span class="c2">/ mín. ${min}</span></span></div>`).join('')}
+      <p class="nota" style="margin-top:8px">Stock de ejemplo. El mínimo se calcula con las limpiezas de los próximos días.</p></div>`;
+  }
+  return html;
+}
+function pintarOps(forzar) {
+  if (MODO !== 'ops') return;
+  const izq = pintarOpsIzq();
+  if (forzar || izq !== OPS.cache.izq) { OPS.cache.izq = izq; document.getElementById('opsIzq').innerHTML = izq; }
+  const f = document.getElementById('ficha');
+  const ocupado = f.querySelector('details[open]') || (f.contains(document.activeElement) && document.activeElement.matches('input,select'));
+  if (forzar || !ocupado) { const der = pintarOpsDer(); if (forzar || der !== OPS.cache.der) { OPS.cache.der = der; const sc = f.scrollTop; f.innerHTML = der; f.scrollTop = sc; } }
+  for (const p of PROPS) { const e = etapa(p, OPS.t), [txt, col] = ETQ[e.k]; ROT[p.id].style.borderColor = col; ROT[p.id].innerHTML = `${p.nombre}<small style="color:${col}">${txt}${e.pct != null ? ' · ' + Math.round(e.pct * 100) + ' %' : ''}</small>`; }
+  for (const a of ANILLOS) {
+    const es = a.props.map(p => etapa(p, OPS.t)).sort((x, y) => (y.pct != null) - (x.pct != null) || y.paso - x.paso)[0];
+    a.m.material.color.set(ETQ[es.k][1]); a.vivo = es.pct != null; a.base = es.paso >= 0 || es.k === 'repaso' ? 0.8 : 0.18;
+  }
+  pintarBarra();
+}
+function opsSel(id) {
+  OPS.selP = OPS.selP === id ? null : id; OPS.cache = {};
+  if (OPS.selP) { const v = vistaDe(id); volar(v.cam, v.mira); } else volar(VISTA_OPS.cam, VISTA_OPS.mira);
+  pintarOps(true);
+}
+const VISTA_OPS = { cam: new THREE.Vector3(6, 150, 196), mira: new THREE.Vector3(2, 0, 22) };
+function setModo(m) {
+  if (m === MODO) return;
+  MODO = m; const ops = m === 'ops';
+  document.querySelectorAll('.modo button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('izqProp').hidden = ops; document.getElementById('opsIzq').hidden = !ops;
+  document.getElementById('opsbar').hidden = !ops; document.getElementById('tl').hidden = !ops;
+  for (const s of ['.barra', '.leyenda', '.ayuda']) document.querySelector(s).hidden = ops;
+  LAV.visible = ops; RUTAS.visible = ops; rotBase.style.display = ops ? '' : 'none';
+  for (const a of ANILLOS) a.m.visible = ops;
+  for (const e of EQ) { VANS[e.id].g.visible = ops && OPS.planificado; VANS[e.id].el.style.display = 'none'; }
+  if (ops) salirInterior();
+  for (const id in MARCAS) { MARCAS[id].visible = !ops; PINES[id].visible = !ops; }
+  if (ops) {
+    sel = null; document.getElementById('bInterior').style.display = 'none';
+    if (!OPS.dia) cargarDia(diaPorDefecto()); else { construirTL(); pintarOps(true); }
+    volar(VISTA_OPS.cam, VISTA_OPS.mira); mostrarVista();
+  } else {
+    OPS.play = false; mostrarVista();
+    for (const p of PROPS) ROT[p.id].style.borderColor = COL[estado(p)];
+    document.getElementById('bTodas').classList.add('on');
+    pintarLista(); resumenHoy(); pintarFicha(); volar(VISTA_GENERAL.cam, VISTA_GENERAL.mira);
+  }
+}
+document.querySelectorAll('.modo button').forEach(b => b.onclick = () => setModo(b.dataset.m));
+document.getElementById('opsbar').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o;
+  if (o === 'diaPrev' || o === 'diaNext') { const i = DIAS_OPS.findIndex(d => +d === +OPS.dia), j = Math.max(0, Math.min(DIAS_OPS.length - 1, i + (o === 'diaNext' ? 1 : -1))); cargarDia(DIAS_OPS[j]); return; }
+  if (o === 'plan') { planificar(); pintarOps(true); return; }
+  if (o === 'vel') { OPS.vel = OPS.vel === 8 ? 24 : 8; pintarBarra(); return; }
+  if (o === 'play') { if (!OPS.planificado) planificar(); if (OPS.t >= DIA1) OPS.t = DIA0; OPS.play = !OPS.play; pintarOps(true); }
+});
+document.getElementById('tl').addEventListener('pointerdown', (ev) => {
+  const bq = ev.target.closest('.blq[data-p]'); if (bq) { opsSel(bq.dataset.p); return; }
+  if (!ev.target.closest('[data-scrub]')) return;
+  const mover = (x) => { const r = document.querySelector('#tl .pista').getBoundingClientRect(); OPS.t = Math.max(DIA0, Math.min(DIA1, DIA0 + (x - r.left) / r.width * (DIA1 - DIA0))); OPS.play = false; pintarOps(true); };
+  mover(ev.clientX);
+  const mv = (e) => mover(e.clientX), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+document.getElementById('opsIzq').addEventListener('click', (ev) => { const r = ev.target.closest('.prop[data-id]'); if (r) opsSel(r.dataset.id); });
+document.getElementById('ficha').addEventListener('click', (ev) => {
+  if (MODO !== 'ops') return; const b = ev.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
+  if (x === 'pest') OPS.pest = b.dataset.v;
+  if (x === 'movil') OPS.movil = b.dataset.v;
+  if (x === 'plan') planificar();
+  if (x === 'sinFiltro') { opsSel(OPS.selP); return; }
+  if (x === 'avisar') { OPS.avisos.add(b.dataset.p); OPS.extra.push({ t: OPS.t, p: propDe(b.dataset.p), txt: `<b>${propDe(b.dataset.p).nombre}</b>: WhatsApp enviado al huésped · «su casa estará lista a las 16:00, le esperamos»` }); }
+  if (x === 'mInc') {
+    const e = eqDe(OPS.movil), act = OPS.st[e.id].bloques.find(bb => bb.tipo !== 'viaje' && OPS.t >= bb.ini && OPS.t < bb.fin), t = document.getElementById('mIncT').value.trim();
+    if (!act || !t) { document.getElementById('mIncT').focus(); return; }
+    const sala = document.getElementById('mIncS').value;
+    DB.inc.push({ id: DB.n++, prop: act.t.p.id, sala, t, pri: 'media', est: 'abierta', prov: 'Mantenimiento propio', f: hoyISO(), coste: 0, nota: `Reportada por ${e.nombre} desde el móvil.` }); guardar();
+    OPS.extra.push({ t: OPS.t, p: act.t.p, txt: `<b>${e.corto}</b> reportó desde el móvil en ${act.t.p.nombre} (${sala}): «${t}» · ya está en Mantenimiento` });
+    document.activeElement.blur();
+  }
+  OPS.cache = {}; pintarOps(true);
+});
+
+/* Cada fotograma: reloj, furgonetas, rutas y anillos */
+let opsUlt = 0, opsUI = 0; const vv = new THREE.Vector3();
+function opsFrame(t) {
+  const dt = Math.min(0.1, (t - opsUlt) / 1000); opsUlt = t;
+  if (MODO !== 'ops') return;
+  if (OPS.play) { OPS.t = Math.min(DIA1, OPS.t + dt * OPS.vel); if (OPS.t >= DIA1) OPS.play = false; }
+  const r = centro.getBoundingClientRect();
+  const etiqueta = (el, pos, alto) => { vv.copy(pos); vv.y += alto; vv.project(camera); el.style.left = ((vv.x + 1) / 2 * r.width) + 'px'; el.style.top = ((1 - vv.y) / 2 * r.height) + 'px'; el.style.display = vv.z < 1 ? '' : 'none'; };
+  etiqueta(rotBase, BASE_POS.clone().setY(1.2), 4.5);
+  for (const e of EQ) {
+    const v = VANS[e.id];
+    if (!OPS.planificado) { v.g.visible = false; v.el.style.display = 'none'; continue; }
+    const s = posEquipo(e, OPS.t); v.g.visible = true; v.g.position.copy(s.p);
+    if (s.dir && Number.isFinite(s.dir.x) && (Math.abs(s.dir.x) + Math.abs(s.dir.z) > 1e-4)) v.g.rotation.y = Math.atan2(-s.dir.z, s.dir.x);
+    if (t - opsUI > 240) {
+      const b = s.b; let txt = s.en === 'base' || (!b && OPS.t < H(8, 30)) ? 'En lavandería' : 'Esperando';
+      if (b && b.tipo === 'viaje') txt = `→ ${b.a === 'base' ? 'lavandería' : corto(propDe(b.a))} · llega ${hhmm(b.fin)}`;
+      else if (b) txt = `${TIPO[b.tipo]} ${Math.round((OPS.t - b.ini) / (b.fin - b.ini) * 100)} %`;
+      v.el.innerHTML = `${e.corto}<small>${txt}</small>`;
+    }
+    etiqueta(v.el, s.p, 3.4 + EQ.indexOf(e) * 2.3);
+    if (s.en === 'base' && !s.b) v.el.style.display = 'none';
+  }
+  const k = Math.min(1, (performance.now() - OPS.dibujo) / 1500);
+  for (const l of RUTAS.children) {
+    const { b, n } = l.userData; l.geometry.setDrawRange(0, Math.ceil(n * suave(k)));
+    l.material.opacity = OPS.t >= b.fin ? 0.16 : OPS.t >= b.ini ? 1 : 0.6;
+  }
+  for (const a of ANILLOS) a.m.material.opacity = (a.base ?? 0.2) * (a.vivo ? 0.65 + 0.35 * Math.sin(t / 260) : 1);
+  if (t - opsUI > 240) { opsUI = t; pintarOps(false); }
+}
+
+/* ═════════════ TABLERO SENCILLO (para el equipo) ═════════════
+   Una tarjeta por tarea, un solo botón grande, columnas Por hacer → En marcha → Por revisar → Listo. */
+Object.assign(OPS, { vista: 'tablero', man: {}, hora: {}, quien: 'todos' });
+const COLS = [['Por hacer', '#b5452f'], ['En marcha', '#b5832b'], ['Por revisar', '#7a6a9a'], ['Listo', '#5d8a5e']];
+const TIPO_T = { limpieza: ['Limpieza', '#2f5d7c'], prep: ['Preparar llegada', '#a8894f'], repaso: ['Repaso', '#2f5d7c'], mant: ['Arreglo', '#5d8a5e'] };
+const EMPEZAR = { limpieza: 'Empezar limpieza', prep: 'Empezar a preparar', repaso: 'Empezar repaso', mant: 'Empezar arreglo' };
+const revDe = (t) => OPS.plan.T.find(x => x.dep === t.id);
+function columna(t) {
+  const s = OPS.man[t.id]; if (!s) return 0; if (s === 'curso') return 1;
+  if (t.tipo === 'limpieza') return OPS.man[revDe(t).id] === 'hecha' ? 3 : 2;
+  return 3;
+}
+const horaReal = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function deQuien(t, col) {
+  if (OPS.quien === 'todos') return true;
+  if (col === 2 || (col === 3 && t.tipo === 'limpieza' && OPS.quien === 'laura')) return OPS.quien === 'laura';
+  return (t.eqs || []).includes(OPS.quien);
+}
+function tarjeta(t, col) {
+  const p = t.p, ev = t.ev, [tipo, ctipo] = TIPO_T[t.tipo];
+  const urg = ev.entra && col < 3 && t.tipo !== 'mant';
+  let lin = '';
+  if (t.tipo === 'limpieza') lin = `Salen a las 12:00 · ${ev.entra ? '<span class="lin urg">entran hoy a las 15:00</span>' : 'hoy no entra nadie'}`;
+  if (t.tipo === 'prep') lin = `<span class="lin urg">Entran hoy a las 15:00</span>`;
+  if (t.tipo === 'repaso') lin = 'Hay huéspedes: entrar cuando no estén';
+  if (t.tipo === 'mant') lin = `«${t.inc.t}»`;
+  const q = col === 2 ? (revDe(t).eqs ? 'Revisa: <b>Laura</b>' : 'Revisa: <b>sin asignar</b>') : t.eqs ? `Hace: <b>${t.eqs.map(id => eqDe(id).corto).join(' y ')}</b> · a las ${hhmm(t.ini)}` : 'Hace: <b>sin asignar</b>';
+  const btn = [[EMPEZAR[t.tipo], '#1d1f22'], ['Terminado', '#b5832b'], ['Revisado, todo bien', '#7a6a9a']][col];
+  return `<div class="tarj ${urg ? 'urg' : ''}"><div class="arriba"><img src="${MEDIA + p.foto.replace('-1920', '.jpg')}" alt="">
+    <div><div class="tipo" style="color:${ctipo}">${tipo}</div><div class="nom2">${p.nombre}</div><div class="lin">${lin}</div></div></div>
+    <div class="quien">${q}</div>
+    ${col < 3 ? `<button class="accion" data-t="${t.id}" style="background:${btn[1]}">${btn[0]}</button>`
+      : `<div class="hecho"><span>Listo a las ${OPS.hora[t.id] || '—'}</span><button data-deshacer="${t.id}">Deshacer</button></div>`}</div>`;
+}
+function pintarTablero() {
+  const el = document.getElementById('tablero'), T = OPS.plan.T.filter(t => !t.dep);
+  const cols = [[], [], [], []];
+  for (const t of T) { const c = columna(t); if (deQuien(t, c)) cols[c].push(t); }
+  const urge = (t) => t.ev.entra && t.tipo !== 'mant' ? 1 : 0, orden = (a, b) => urge(b) - urge(a) || (a.ini ?? a.desde) - (b.ini ?? b.desde);
+  const listos = T.filter(t => columna(t) === 3).length;
+  el.innerHTML = `<div class="tb-cab">
+      <div class="tb-dia"><button class="tb-flecha" data-b="prev" title="Día anterior">‹</button><h2>${OPS.dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</h2><button class="tb-flecha" data-b="next" title="Día siguiente">›</button></div>
+      <button class="tb-btn ${OPS.planificado ? '' : 'tbp'}" data-b="repartir" ${OPS.planificado ? 'disabled style="border-color:var(--linea);color:var(--libre);cursor:default;background:#fff"' : ''}>${OPS.planificado ? 'Trabajo repartido' : 'Repartir el trabajo'}</button>
+      <div class="tb-der"><button class="tb-btn" data-b="mapa">Ver en el mapa</button></div></div>
+    <div class="tb-prog"><div class="bar"><i style="width:${T.length ? listos / T.length * 100 : 0}%"></i></div><p><b>${listos} de ${T.length}</b> tareas listas hoy</p></div>
+    <div class="tb-quien">Ver el trabajo de: ${[['todos', 'Todos', '#1d1f22'], ...EQ.map(e => [e.id, e.corto, e.col])].map(([id, n, c]) => `<button data-q="${id}" class="${OPS.quien === id ? 'on' : ''}" style="border-top-color:${c}">${n}</button>`).join('')}</div>
+    <p class="tb-ayuda">${OPS.planificado ? 'Pulsa el botón de cada tarjeta <b>cuando empieces</b> y otra vez <b>cuando termines</b>. La oficina lo ve al momento.' : 'Primero pulsa <b>«Repartir el trabajo»</b>: cada tarea se asigna sola a una persona con su hora.'}</p>
+    <div class="tb-cols">${COLS.map(([n, c], i) => `<div class="tb-col"><h3 style="border-top-color:${c}">${n}<span>${cols[i].length}</span></h3>
+      ${cols[i].sort(orden).map(t => tarjeta(t, i)).join('') || '<div class="vacio">Nada aquí</div>'}</div>`).join('')}</div>`;
+}
+function mostrarVista() {
+  const tab = MODO === 'ops' && OPS.vista === 'tablero';
+  document.getElementById('tablero').hidden = !tab;
+  document.getElementById('volverTablero').hidden = !(MODO === 'ops' && OPS.vista === 'mapa');
+  if (tab) pintarTablero();
+}
+document.getElementById('tablero').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.t) {
+    const t = OPS.plan.T.find(x => x.id === b.dataset.t), c = columna(t);
+    if (c === 0) OPS.man[t.id] = 'curso';
+    else if (c === 1) { OPS.man[t.id] = 'hecha'; if (t.tipo !== 'limpieza') OPS.hora[t.id] = horaReal(); }
+    else if (c === 2) { OPS.man[revDe(t).id] = 'hecha'; OPS.hora[t.id] = horaReal(); }
+  }
+  if (b.dataset.deshacer) { const t = OPS.plan.T.find(x => x.id === b.dataset.deshacer); delete OPS.man[t.id]; if (revDe(t)) delete OPS.man[revDe(t).id]; delete OPS.hora[t.id]; }
+  if (b.dataset.q) OPS.quien = b.dataset.q;
+  const a = b.dataset.b;
+  if (a === 'prev' || a === 'next') { const i = DIAS_OPS.findIndex(d => +d === +OPS.dia); cargarDia(DIAS_OPS[Math.max(0, Math.min(DIAS_OPS.length - 1, i + (a === 'next' ? 1 : -1)))]); OPS.man = {}; OPS.hora = {}; }
+  if (a === 'repartir' && !OPS.planificado) planificar();
+  if (a === 'mapa') { OPS.vista = 'mapa'; mostrarVista(); pintarOps(true); return; }
+  pintarTablero();
+});
+document.getElementById('volverTablero').onclick = () => { OPS.vista = 'tablero'; OPS.play = false; mostrarVista(); };
+
+pintarLista(); resumenHoy(); pintarFicha(); requestAnimationFrame(bucle);
+const qt = new URLSearchParams(location.search).get('tab'); if (qt) { tab = qt; tabG = qt; }
+const qv = new URLSearchParams(location.search).get('v'); if (qv && PROPS.some(p => p.id === qv)) { seleccionar(qv); const v = vistaDe(qv); camera.position.copy(v.cam); controls.target.copy(v.mira);
+  if (new URLSearchParams(location.search).has('interior')) { entrarInterior(qv); camera.position.copy(objetivoCam); controls.target.copy(objetivoMira); } }
+{ const q = new URLSearchParams(location.search);
+  if (q.get('modo') !== 'prop') { setModo('ops'); camera.position.copy(VISTA_OPS.cam); controls.target.copy(VISTA_OPS.mira);
+    if (q.get('dia')) { const [mm, dd] = q.get('dia').split('-').map(Number), d = DIAS_OPS.find(x => x.getMonth() + 1 === mm && x.getDate() === dd); if (d) cargarDia(d); }
+    if (q.has('plan')) { planificar(); OPS.dibujo = -1e9; }
+    if (q.get('t')) { const [hh, mi] = q.get('t').split(':').map(Number); OPS.t = H(hh, mi || 0); }
+    if (q.get('pest')) OPS.pest = q.get('pest');
+    if (q.get('vista')) OPS.vista = q.get('vista');
+    mostrarVista();
+    pintarOps(true); } }
+</script>
+</body>
+</html>
