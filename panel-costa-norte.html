@@ -1416,7 +1416,7 @@ th{letter-spacing:0!important;text-transform:none!important;font-size:12px!impor
 @media (prefers-reduced-motion:reduce){.m3d__mundo,.cubo{transition:none;}.cubo.entra .t::after{animation:none;}}
 </style>
 <div class="card" id="ap-mapa-card">
-  <div class="card-hd"><div class="card-hd-title">Maqueta de los apartamentos <span style="font-weight:400;color:var(--txt3);font-size:12px">· distribución aproximada</span></div>
+  <div class="card-hd"><div class="card-hd-title">Maqueta de los apartamentos <span style="font-weight:400;color:var(--txt3);font-size:12px">· edificios reales del Catastro; la puerta de cada apartamento es aproximada</span></div>
     <div class="ap-vistas"><button class="btn btn-ghost on" id="apv-3d" onclick="apVista('3d')">Vista 3D</button><button class="btn btn-ghost" id="apv-cal" onclick="apVista('cal')">Calendario</button></div></div>
   <div class="m3d">
     <div class="m3d__esc" id="m3d-esc" aria-label="Maqueta 3D de los apartamentos. Arrastra para girar, rueda para acercar.">
@@ -1451,7 +1451,9 @@ th{letter-spacing:0!important;text-transform:none!important;font-size:12px!impor
 <div class="m3d__tip" id="m3d-tip"></div>
       <div class="card" id="ap-cal-card" style="display:none">
         <div class="card-hd"><div class="card-hd-title">Ocupación · <span id="ap-rango"></span></div>
-          <div style="display:flex;gap:6px;"><button class="btn btn-ghost" onclick="apMover(-14)">‹ Antes</button><button class="btn btn-ghost" onclick="apHoy()">Hoy</button><button class="btn btn-ghost" onclick="apMover(14)">Después ›</button></div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <div class="ap-vistas" role="group" aria-label="Periodo"><button class="btn btn-ghost" id="apc-semana" onclick="apCalVista('semana')">Semana</button><button class="btn btn-ghost on" id="apc-mes" onclick="apCalVista('mes')">Mes</button><button class="btn btn-ghost" id="apc-anio" onclick="apCalVista('anio')">Año</button></div>
+            <button class="btn btn-ghost" onclick="apMover(-1)" aria-label="Periodo anterior">‹</button><button class="btn btn-ghost" onclick="apHoy()">Hoy</button><button class="btn btn-ghost" onclick="apMover(1)" aria-label="Periodo siguiente">›</button></div></div>
         <div class="tbl-wrap" id="ap-cal" style="padding:6px 0 12px;"></div>
         <div style="padding:0 18px 14px;font-size:12px;color:var(--txt3);display:flex;gap:16px;flex-wrap:wrap;"><span><b style="color:#1c5d82">■</b> Confirmada</span><span><b style="color:#f59e0b">■</b> Pendiente</span><span><b style="color:#8a94a0">■</b> Bloqueado</span><span>Pulsa un hueco libre para añadir una reserva.</span></div>
       </div>
@@ -5829,7 +5831,7 @@ window.addEventListener('load',()=>setTimeout(async()=>{ if(!window.AirmateActua
 </script>
 <script>
 // ════════════ APARTAMENTOS Y SURF CAMPS (reservas propias, sin Avirato) ════════════
-const AP={tipos:[],uds:[],res:[],packs:[],desde:null,dias:21};
+const AP={tipos:[],uds:[],res:[],packs:[],vista:'mes',ref:null,desdeCargado:null};
 const apEur=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2})+' €';
 const apIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const apF=s=>{if(!s)return '';const p=s.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];};
@@ -5840,13 +5842,15 @@ const COL_ESTADO={pendiente:'#f59e0b',confirmada:'#1c5d82',bloqueo:'#8a94a0'};
 
 async function apCargar(){
   const box=document.getElementById('ap-aviso');
-  if(!AP.desde){const d=new Date();d.setDate(d.getDate()-2);AP.desde=d;}
-  const fin=new Date(AP.desde);fin.setDate(fin.getDate()+AP.dias);
+  if(!AP.ref)AP.ref=new Date();
+  // se cargan las reservas desde 60 días atrás o desde el principio del periodo que se mira, lo que sea antes
+  const ini=apPeriodo().ini, d60=new Date();d60.setDate(d60.getDate()-60);
+  const desde=ini<d60?ini:d60; AP.desdeCargado=apIso(desde);
   try{
     const [t,u,r,p]=await Promise.all([
       SB.from('cn_apt_tipos').select('*').order('orden'),
       SB.from('cn_apt_unidades').select('*').eq('activo',true).order('id'),
-      SB.from('cn_apt_reservas').select('*').neq('estado','cancelada').gte('salida',apIso(new Date(new Date().setDate(new Date().getDate()-60)))).order('entrada'),
+      SB.from('cn_apt_reservas').select('*').neq('estado','cancelada').gte('salida',AP.desdeCargado).order('entrada'),
       SB.from('cn_apt_packs').select('*').order('precio_persona')
     ]);
     const err=t.error||u.error||r.error||p.error; if(err) throw err;
@@ -5888,15 +5892,33 @@ function apPendientes(){
       <button class="btn btn-primary" onclick="apConfirmar('${r.id}')">Confirmar</button>
     </div>`).join(''):'<div style="padding:16px 18px;color:var(--txt3);font-size:13px;">No hay reservas pendientes.</div>';
 }
+// periodo que enseña el calendario: semana (lunes a domingo), mes natural o año natural
+function apPeriodo(){
+  const r=new Date(AP.ref||new Date());r.setHours(0,0,0,0);
+  if(AP.vista==='semana'){const ini=new Date(r);ini.setDate(r.getDate()-((r.getDay()+6)%7));const fin=new Date(ini);fin.setDate(ini.getDate()+6);return {ini,fin};}
+  if(AP.vista==='anio')return {ini:new Date(r.getFullYear(),0,1),fin:new Date(r.getFullYear(),11,31)};
+  return {ini:new Date(r.getFullYear(),r.getMonth(),1),fin:new Date(r.getFullYear(),r.getMonth()+1,0)};
+}
+function apCalVista(v){
+  AP.vista=v;['semana','mes','anio'].forEach(k=>document.getElementById('apc-'+k).classList.toggle('on',k===v));
+  apCalendario();
+}
 function apCalendario(){
-  const dias=[...Array(AP.dias)].map((_,i)=>{const d=new Date(AP.desde);d.setDate(d.getDate()+i);return d;});
-  const hoy=apIso(new Date());
-  document.getElementById('ap-rango').textContent=apF(apIso(dias[0]))+' – '+apF(apIso(dias[dias.length-1]));
+  ['semana','mes','anio'].forEach(k=>{const b=document.getElementById('apc-'+k);if(b)b.classList.toggle('on',k===AP.vista);});
+  const {ini,fin}=apPeriodo();
+  if(AP.desdeCargado&&apIso(ini)<AP.desdeCargado){apCargar();return;} // hace falta traer reservas más antiguas
+  if(AP.vista==='anio'){apCalAnio(ini.getFullYear());return;}
+  const n=Math.round((fin-ini)/864e5)+1;
+  const dias=[...Array(n)].map((_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);return d;});
+  const hoy=apIso(new Date()), sem=AP.vista==='semana', minW=sem?118:34;
+  document.getElementById('ap-rango').textContent=sem?apF(apIso(dias[0]))+' – '+apF(apIso(dias[dias.length-1]))
+    :ini.toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  const nomDia=d=>sem?d.toLocaleDateString('es-ES',{weekday:'long'}).replace(/^./,c=>c.toUpperCase())+'<br>'+d.getDate()+' '+d.toLocaleDateString('es-ES',{month:'short'}).replace('.',''):'DLMXJVS'[d.getDay()]+'<br>'+d.getDate();
   let h='<table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th style="text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--surface);min-width:150px;">Apartamento</th>'+
-    dias.map(d=>{const s=apIso(d);return `<th style="padding:4px 2px;min-width:34px;text-align:center;${s===hoy?'color:var(--coral);':''}${[0,6].includes(d.getDay())?'background:var(--bg);':''}">${'DLMXJVS'[d.getDay()]}<br>${d.getDate()}</th>`;}).join('')+'</tr></thead><tbody>';
+    dias.map(d=>{const s=apIso(d);return `<th style="padding:4px 2px;min-width:${minW}px;text-align:center;font-weight:${s===hoy?800:600};${s===hoy?'color:var(--coral);':''}${[0,6].includes(d.getDay())?'background:var(--bg);':''}">${nomDia(d)}</th>`;}).join('')+'</tr></thead><tbody>';
   AP.tipos.forEach(t=>{
     const uds=AP.uds.filter(u=>u.tipo_id===t.id); if(!uds.length)return;
-    h+=`<tr><td colspan="${AP.dias+1}" style="padding:8px 10px 4px;font-weight:700;color:var(--txt3);font-size:11px;letter-spacing:.08em;text-transform:uppercase;">${esc(t.nombre)}</td></tr>`;
+    h+=`<tr><td colspan="${n+1}" style="padding:8px 10px 4px;font-weight:700;color:var(--txt3);font-size:12px;">${esc(t.nombre)}</td></tr>`;
     uds.forEach(u=>{
       h+=`<tr><td style="padding:4px 10px;position:sticky;left:0;background:var(--surface);border-top:1px solid var(--border2);white-space:nowrap;">${esc(u.nombre)}</td>`;
       let i=0;
@@ -5904,12 +5926,13 @@ function apCalendario(){
         const s=apIso(dias[i]);
         const r=AP.res.find(x=>x.unidad_id===u.id&&x.entrada<=s&&x.salida>s);
         if(r){
-          let n=0;while(i+n<dias.length&&apIso(dias[i+n])<r.salida)n++;
+          let k=0;while(i+k<dias.length&&apIso(dias[i+k])<r.salida)k++;
           const c=COL_ESTADO[r.estado]||'#1c5d82';
-          h+=`<td colspan="${n}" style="padding:2px;border-top:1px solid var(--border2);"><button onclick="apVer('${r.id}')" title="${esc(r.nombre||'Bloqueado')}" style="width:100%;border:0;border-radius:6px;background:${c};color:#fff;font-size:11px;font-weight:600;padding:6px 6px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.estado==='bloqueo'?'Bloqueado':esc(r.nombre||'')}${r.origen!=='web'&&r.estado!=='bloqueo'?' · '+esc(r.origen):''}</button></td>`;
-          i+=n;
+          const sigue=r.entrada<apIso(dias[0])?'‹ ':'', acaba=r.salida>apIso(dias[dias.length-1])?' ›':'';
+          h+=`<td colspan="${k}" style="padding:2px;border-top:1px solid var(--border2);"><button onclick="apVer('${r.id}')" title="${esc(r.nombre||'Bloqueado')} · ${apF(r.entrada)} → ${apF(r.salida)}" style="width:100%;border:0;border-radius:6px;background:${c};color:#fff;font-size:11px;font-weight:600;padding:${sem?'9px 8px':'6px 6px'};text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sigue}${r.estado==='bloqueo'?'Bloqueado':esc(r.nombre||'')}${r.origen!=='web'&&r.estado!=='bloqueo'?' · '+esc(r.origen):''}${sem&&r.estado!=='bloqueo'?'<br><span style="font-weight:400;opacity:.85">'+apF(r.entrada)+' → '+apF(r.salida)+'</span>':''}${acaba}</button></td>`;
+          i+=k;
         }else{
-          h+=`<td style="border-top:1px solid var(--border2);border-left:1px solid var(--border2);${[0,6].includes(dias[i].getDay())?'background:var(--bg);':''}"><button onclick="apNueva(${u.id},'${s}')" aria-label="Nueva reserva ${esc(u.nombre)} ${apF(s)}" style="width:100%;height:30px;border:0;background:transparent;cursor:pointer;"></button></td>`;
+          h+=`<td style="border-top:1px solid var(--border2);border-left:1px solid var(--border2);${[0,6].includes(dias[i].getDay())?'background:var(--bg);':''}"><button onclick="apNueva(${u.id},'${s}')" aria-label="Nueva reserva ${esc(u.nombre)} ${apF(s)}" style="width:100%;height:${sem?44:30}px;border:0;background:transparent;cursor:pointer;"></button></td>`;
           i++;
         }
       }
@@ -5918,8 +5941,43 @@ function apCalendario(){
   });
   document.getElementById('ap-cal').innerHTML=h+'</tbody></table>';
 }
-function apMover(n){AP.desde.setDate(AP.desde.getDate()+n);apCalendario();}
-function apHoy(){AP.desde=null;apCargar();}
+// vista anual: % de noches ocupadas de cada apartamento en cada mes; pinchar un mes abre ese mes
+function apCalAnio(y){
+  document.getElementById('ap-rango').textContent='Año '+y;
+  const meses=[...Array(12)].map((_,m)=>({m,ini:new Date(y,m,1),n:new Date(y,m+1,0).getDate()}));
+  const noches=(u,M)=>{let c=0;const a=apIso(M.ini),b=apIso(new Date(y,M.m+1,1));
+    AP.res.forEach(r=>{if(r.unidad_id!==u.id||r.estado==='bloqueo')return;const e=r.entrada>a?r.entrada:a,s=r.salida<b?r.salida:b;if(s>e)c+=Math.round((new Date(s)-new Date(e))/864e5);});return c;};
+  const celda=(pct,txt,m,titulo)=>`<td style="padding:2px;border-top:1px solid var(--border2);"><button onclick="AP.ref=new Date(${y},${m},1);apCalVista('mes')" title="${titulo}" style="width:100%;height:34px;border:0;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;background:${pct?`rgba(28,93,130,${(.12+pct*.88).toFixed(2)})`:'var(--bg)'};color:${pct>.45?'#fff':'var(--txt2)'}">${txt}</button></td>`;
+  const mesAct=new Date().getFullYear()===y?new Date().getMonth():-1;
+  let h='<table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th style="text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--surface);min-width:150px;">Apartamento</th>'+
+    meses.map(M=>`<th style="padding:4px 2px;min-width:58px;text-align:center;${M.m===mesAct?'color:var(--coral);':''}">${M.ini.toLocaleDateString('es-ES',{month:'short'}).replace('.','')}</th>`).join('')+'<th style="padding:4px 8px;min-width:58px;">Año</th></tr></thead><tbody>';
+  const totMes=meses.map(()=>0);let totAnio=0;
+  AP.tipos.forEach(t=>{
+    const uds=AP.uds.filter(u=>u.tipo_id===t.id); if(!uds.length)return;
+    h+=`<tr><td colspan="14" style="padding:8px 10px 4px;font-weight:700;color:var(--txt3);font-size:12px;">${esc(t.nombre)}</td></tr>`;
+    uds.forEach(u=>{
+      let anio=0;
+      h+=`<tr><td style="padding:4px 10px;position:sticky;left:0;background:var(--surface);border-top:1px solid var(--border2);white-space:nowrap;">${esc(u.nombre)}</td>`+
+        meses.map(M=>{const c=noches(u,M);anio+=c;totMes[M.m]+=c;const p=c/M.n;return celda(p,c?Math.round(p*100)+' %':'',M.m,`${esc(u.nombre)} · ${c} de ${M.n} noches`);}).join('');
+      totAnio+=anio;
+      const dA=(y%4===0&&y%100!==0)||y%400===0?366:365;
+      h+=`<td style="text-align:center;font-weight:700;border-top:1px solid var(--border2);">${Math.round(anio/dA*100)} %</td></tr>`;
+    });
+  });
+  const U=AP.uds.length||1;
+  h+=`<tr><td style="padding:8px 10px;position:sticky;left:0;background:var(--surface);border-top:2px solid var(--border);font-weight:700;">Todos</td>`+
+    meses.map(M=>{const p=totMes[M.m]/(M.n*U);return `<td style="text-align:center;font-weight:700;border-top:2px solid var(--border);padding:8px 2px;">${Math.round(p*100)} %</td>`;}).join('')+
+    `<td style="text-align:center;font-weight:800;border-top:2px solid var(--border);">${Math.round(totAnio/(365*U)*100)} %</td></tr>`;
+  document.getElementById('ap-cal').innerHTML=h+'</tbody></table><div style="padding:8px 18px 0;font-size:12px;color:var(--txt3)">Porcentaje de noches ocupadas (sin contar bloqueos). Pincha un mes para verlo día a día.</div>';
+}
+function apMover(n){
+  const r=new Date(AP.ref||new Date());
+  if(AP.vista==='semana')r.setDate(r.getDate()+7*n);
+  else if(AP.vista==='anio')r.setFullYear(r.getFullYear()+n);
+  else{r.setDate(1);r.setMonth(r.getMonth()+n);}
+  AP.ref=r;apCalendario();
+}
+function apHoy(){AP.ref=new Date();apCalendario();}
 
 function apNueva(unidad,fecha){
   const u=unidad?apUd(unidad):null, d=fecha||apIso(new Date());
@@ -6300,112 +6358,125 @@ function mqCarga(){
   const s=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e);});
   return s('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').then(()=>s('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'));
 }
-// qué apartamento va en qué edificio y planta (por tipo, en el orden de sus unidades)
+// qué apartamento va en qué edificio y planta (por tipo, en el orden de sus unidades).
+// La forma y las plantas de los edificios salen del Catastro y el suelo es la ortofoto PNOA del IGN
+// (costanorte/maqueta/edificios.json y orto.jpg). Qué puerta es cada apartamento es aproximado.
 const MQ_EDIF=[
-  {id:'n20',nombre:'Av. Fco. Giner de los Ríos 20',x:-78,ancho:30,fondo:13,plantas:4,color:'#3b3f45',franja:'#b8312f',
-   huecos:[[48,0],[48,0],[46,0],[46,0],[44,1],[44,1],[44,1],[47,1]],porPlanta:4},
-  {id:'n30',nombre:'Giner de los Ríos 30',x:-40,ancho:22,fondo:13,plantas:4,color:'#efe6d2',franja:'#c9b48a',huecos:[[28,1]],porPlanta:3},
-  {id:'n32',nombre:'Giner de los Ríos 32',x:12,ancho:72,fondo:14,plantas:4,color:'#e8c06a',franja:'#ffffff',
-   huecos:[[36,0],[36,0],[36,0],[36,0],[36,0],[36,0],[39,0],[39,0],[31,0],[31,0],[34,0]],porPlanta:11,terrazas:true},
-  {id:'esc',nombre:'Escuela Costa Norte (nº 46)',x:74,ancho:22,fondo:12,plantas:2,color:'#f4f6f7',franja:'#0a2540',huecos:[],escuela:true}
+  {id:'n20',nombre:'Av. Fco. Giner de los Ríos 20',huecos:[[48,0],[48,0],[46,0],[46,0],[44,1],[44,1],[44,1],[47,1]]},
+  {id:'n30',nombre:'Giner de los Ríos 30',huecos:[[28,1]]},
+  {id:'n32',nombre:'Giner de los Ríos 32',huecos:[[36,0],[36,0],[36,0],[36,0],[36,0],[36,0],[39,0],[39,0],[31,0],[31,0],[34,0]],terrazas:true},
+  {id:'esc',nombre:'Escuela Costa Norte (nº 46)',huecos:[],escuela:true}
 ];
+const MQ_FH=3.1; // altura de cada planta en metros
 function apMapa(){
   const esc_=document.getElementById('m3d-esc'),cont=document.getElementById('m3d-mundo'); if(!esc_)return;
   if(MQ.ok){mqAsigna();m3dPon(M3.dia);return;}
+  if(MQ.cargando)return;MQ.cargando=true;
   cont.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--txt3);font-size:13px">Cargando la maqueta…</div>';
-  mqCarga().then(()=>{cont.innerHTML='';mqMonta();mqAsigna();m3dPon(M3.dia);})
-    .catch(()=>{cont.innerHTML='<div style="padding:20px;color:var(--coral);font-size:13px">No se ha podido cargar la maqueta 3D. Usa la vista Calendario.</div>';});
+  Promise.all([mqCarga(),fetch('costanorte/maqueta/edificios.json').then(r=>{if(!r.ok)throw new Error('datos');return r.json();})])
+    .then(([,datos])=>{cont.innerHTML='';mqMonta(datos);mqAsigna();m3dPon(M3.dia);})
+    .catch(()=>{MQ.cargando=false;cont.innerHTML='<div style="padding:20px;color:var(--coral);font-size:13px">No se ha podido cargar la maqueta 3D. Usa la vista Calendario.</div>';});
 }
 function mqMat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{}));}
-function mqCaja(w,h,d,mat,x,y,z,sombra){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=sombra!==false;m.receiveShadow=true;MQ.esc.add(m);return m;}
-function mqMonta(){
-  const T=THREE,cont=document.getElementById('m3d-mundo'),esc_=document.getElementById('m3d-esc');
+// fachada: una ventana por cada 3,4 m y planta, para que se lean las alturas
+function mqFachadaTex(pared){
+  const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');
+  g.fillStyle=pared;g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(0,0,0,.06)';g.fillRect(0,118,128,10);           // forjado
+  const gr=g.createLinearGradient(0,30,0,100);gr.addColorStop(0,'#5d6d78');gr.addColorStop(1,'#3a4650');
+  g.fillStyle=gr;g.fillRect(34,30,60,66);                            // ventana
+  g.fillStyle='rgba(255,255,255,.55)';g.fillRect(30,96,68,5);        // alféizar
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(36,32,18,62);       // reflejo
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
+}
+// junta todos los edificios en dos geometrías (paredes y tejados) para que vaya fluido
+function mqEdificios(partes,ancho,alto){
+  const pw=[],uw=[],pr=[],ur=[];
+  partes.forEach(o=>{
+    if(!o.f)return;
+    let P=[];for(let i=0;i<o.p.length;i+=2)P.push(new THREE.Vector2(o.p[i],o.p[i+1]));
+    if(THREE.ShapeUtils.isClockWise(P))P.reverse();
+    const h=o.f*MQ_FH+.6;let acc=0;
+    for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[(i+1)%P.length],L=a.distanceTo(b);
+      const A=[a.x,0,-a.y],B=[b.x,0,-b.y],At=[a.x,h,-a.y],Bt=[b.x,h,-b.y];
+      pw.push(...A,...B,...Bt,...A,...Bt,...At);
+      const u0=acc/3.4,u1=(acc+L)/3.4,v=h/MQ_FH;
+      uw.push(u0,0,u1,0,u1,v,u0,0,u1,v,u0,v);acc+=L;
+    }
+    THREE.ShapeUtils.triangulateShape(P,[]).forEach(t=>t.forEach(k=>{const q=P[k];pr.push(q.x,h,-q.y);ur.push(q.x/ancho+.5,q.y/alto+.5);}));
+  });
+  const geo=(pos,uv)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;};
+  return {paredes:geo(pw,uw),tejados:geo(pr,ur)};
+}
+function mqMonta(D){
+  const T=THREE,cont=document.getElementById('m3d-mundo');
   cont.style.cssText='position:absolute;inset:0;transform:none;width:auto;height:auto;';
   const R=new T.WebGLRenderer({antialias:true,alpha:false});R.setPixelRatio(Math.min(devicePixelRatio,2));
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   cont.appendChild(R.domElement);R.domElement.style.cssText='display:block;width:100%;height:100%;';
-  const S=new T.Scene();S.background=new T.Color('#cfe3ee');S.fog=new T.Fog('#cfe3ee',260,520);MQ.esc=S;
-  const C=new T.PerspectiveCamera(36,1,1,1400);C.position.set(38,92,168);
-  const O=new T.OrbitControls(C,R.domElement);O.target.set(0,2,30);O.enableDamping=true;O.dampingFactor=.08;O.maxPolarAngle=Math.PI*.46;O.minDistance=40;O.maxDistance=360;O.screenSpacePanning=true;O.update();
-  Object.assign(MQ,{R,S,C,O,T});
-  S.add(new T.HemisphereLight('#f2f7ff','#a89a7a',.62));S.add(new T.AmbientLight('#ffffff',.18));
-  const sol=new T.DirectionalLight('#fff1d6',.85);sol.position.set(-90,140,110);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
-  Object.assign(sol.shadow.camera,{left:-150,right:150,top:120,bottom:-120,near:10,far:400});sol.shadow.bias=-.0005;S.add(sol);
-  // suelo: manzana, acera, avenida, paseo, arena y mar
-  const suelo=(w,d,c,x,z,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,d),mqMat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y||0,z);m.receiveShadow=true;S.add(m);return m;};
-  suelo(420,120,'#bfc4b8',0,-62);            // detrás de los edificios
-  suelo(420,10,'#d9d6cf',0,13,.02);          // acera
-  suelo(420,14,'#4a4f55',0,25,.03);          // avenida
-  for(let x=-200;x<200;x+=12)suelo(5,.5,'#f2f2f2',x,25,.05); // línea discontinua
-  suelo(420,12,'#e7e2d6',0,38,.04);          // paseo marítimo
-  suelo(420,36,'#e6d3a8',0,62,-.02);         // arena
-  const mg=new T.PlaneGeometry(520,260,90,40);const mar=new T.Mesh(mg,mqMat('#2f86a8',{roughness:.25,metalness:.15,transparent:true,opacity:.95}));
-  mar.rotation.x=-Math.PI/2;mar.position.set(0,-.6,208);mar.receiveShadow=true;S.add(mar);MQ.mar=mar;MQ.marBase=mg.attributes.position.array.slice();
-  suelo(520,5,'#f3f6f5',0,80,-.3); // espuma en la orilla
-  // palmeras en el paseo
-  for(let x=-170;x<=170;x+=26){const tr=new T.Mesh(new T.CylinderGeometry(.35,.55,9,6),mqMat('#8a6a48'));tr.position.set(x,4.5,40);tr.castShadow=true;S.add(tr);
-    for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const h=new T.Mesh(new T.BoxGeometry(5.2,.12,1.1),mqMat('#3d7a35'));h.position.set(x+Math.cos(a)*2.3,8.6,40+Math.sin(a)*2.3);h.rotation.y=-a;h.rotation.z=-.45;h.castShadow=true;S.add(h);}}
-  // farolas
-  for(let x=-157;x<=170;x+=26){mqCaja(.3,6,.3,mqMat('#2b2f33'),x,3,33);mqCaja(1.2,.4,.6,mqMat('#2b2f33',{emissive:'#ffd38a',emissiveIntensity:.3}),x,6,33);}
-  // edificios
-  const PH=3.6;
+  const S=new T.Scene();S.background=new T.Color('#dfe8ee');S.fog=new T.Fog('#dfe8ee',520,1150);MQ.esc=S;
+  const [ANCHO,ALTO]=D.tam;
+  // centro de nuestros edificios
+  const cen=new T.Vector3();let nc=0;D.partes.forEach(o=>{if(!o.e)return;for(let i=0;i<o.p.length;i+=2){cen.x+=o.p[i];cen.z-=o.p[i+1];nc++;}});cen.divideScalar(nc||1);
+  const C=new T.PerspectiveCamera(34,1,1,2400);C.position.set(cen.x-90,165,cen.z-300);
+  const O=new T.OrbitControls(C,R.domElement);O.target.set(cen.x,0,cen.z);O.enableDamping=true;O.dampingFactor=.08;O.maxPolarAngle=Math.PI*.44;O.minDistance=25;O.maxDistance=750;O.screenSpacePanning=false;O.update();
+  Object.assign(MQ,{R,S,C,O,T,cen});
+  S.add(new T.HemisphereLight('#ffffff','#a49f90',.78));
+  const sol=new T.DirectionalLight('#fff2dc',.62);sol.position.set(cen.x-190,230,cen.z-150);sol.target.position.copy(cen);S.add(sol.target);
+  sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:20,far:700});sol.shadow.bias=-.0004;S.add(sol);
+  // suelo: ortofoto
+  const orto=new T.TextureLoader().load('costanorte/maqueta/orto.jpg',()=>{MQ.listo=true;});orto.anisotropy=R.capabilities.getMaxAnisotropy();
+  const suelo=new T.Mesh(new T.PlaneGeometry(ANCHO,ALTO),new T.MeshLambertMaterial({map:orto,color:'#e6e6e6'}));suelo.rotation.x=-Math.PI/2;suelo.receiveShadow=true;S.add(suelo);
+  // edificios del entorno (neutros) y los nuestros (cálidos), con el tejado de la ortofoto
+  const mTejado=new T.MeshLambertMaterial({map:orto,color:'#f0f0f0',side:T.DoubleSide});
+  const otros=mqEdificios(D.partes.filter(o=>!o.e),ANCHO,ALTO),nuestros=mqEdificios(D.partes.filter(o=>o.e),ANCHO,ALTO);
+  const malla=(g,m)=>{const x=new T.Mesh(g,m);x.castShadow=true;x.receiveShadow=true;S.add(x);return x;};
+  malla(otros.paredes,new T.MeshLambertMaterial({map:mqFachadaTex('#ece9e2'),side:T.DoubleSide}));
+  malla(otros.tejados,mTejado);
+  malla(nuestros.paredes,new T.MeshLambertMaterial({map:mqFachadaTex('#fbf1dc'),side:T.DoubleSide}));
+  malla(nuestros.tejados,mTejado);
+  // apartamentos sobre la fachada que mira a la playa de cada edificio
+  const usados={};
   MQ_EDIF.forEach(E=>{
-    const z0=0, alto=E.plantas*PH;
-    const cuerpo=mqCaja(E.ancho,alto,E.fondo,mqMat(E.color),E.x,alto/2,z0-E.fondo/2);
-    mqCaja(E.ancho+1.2,.6,E.fondo+1.2,mqMat('#cfcfcf'),E.x,alto+.3,z0-E.fondo/2); // cornisa
-    if(E.escuela){
-      mqCaja(E.ancho*.8,2.2,.4,mqMat(E.franja),E.x,alto-1.6,z0+.25,false);
-      const tex=mqTexto('COSTA NORTE · ESCUELA DE SURF','#ffffff',E.franja);const pl=new T.Mesh(new T.PlaneGeometry(E.ancho*.76,1.8),new T.MeshBasicMaterial({map:tex}));pl.position.set(E.x,alto-1.6,z0+.46);S.add(pl);
-      mqCaja(E.ancho*.7,2.6,.3,mqMat('#9fc7d8',{roughness:.1,metalness:.3}),E.x,1.5,z0+.2,false);
-      // tablas apoyadas
-      ['#f2c14e','#e8505b','#4fc3cf','#ffffff'].forEach((c,k)=>{const t=new T.Mesh(new T.BoxGeometry(.7,4.2,.2),mqMat(c));t.position.set(E.x-E.ancho/2+2+k*1.1,2.1,z0+1.4);t.rotation.x=-.18;t.castShadow=true;S.add(t);});
-    }
-    // ventanas de las plantas que no son nuestras
-    const nuestras={};E.huecos.forEach(h=>{nuestras[h[1]]=true;});
-    for(let p=0;p<E.plantas;p++){
-      if(nuestras[p]||E.escuela&&p===0)continue;
-      const n=Math.max(2,Math.round(E.ancho/5));for(let k=0;k<n;k++){const x=E.x-E.ancho/2+(k+.5)*E.ancho/n;
-        mqCaja(E.ancho/n*.55,PH*.5,.2,mqMat('#5b6f7d',{roughness:.2,metalness:.3}),x,p*PH+PH*.55,z0+.05,false);
-        if(p>0&&!E.escuela)mqCaja(E.ancho/n*.75,.25,1.4,mqMat(E.franja),x,p*PH+.15,z0+.7);}  // balcón
-    }
-    // apartamentos de Costa Norte
-    const porP=E.porPlanta||E.huecos.length;
-    const cuenta={};E.huecos.forEach(h=>{cuenta[h[1]]=(cuenta[h[1]]||0)+1;});
-    const idx={};
-    E.huecos.forEach((h,k)=>{
-      const p=h[1];idx[p]=(idx[p]||0);const enP=cuenta[p];const w=E.ancho/enP;const x=E.x-E.ancho/2+(idx[p]+.5)*w;idx[p]++;
-      const y=p*PH;
-      const fach=mqCaja(w-.5,PH-.4,.35,mqMat('#e3e9ee'),x,y+PH/2,z0+.2);
-      const vent=mqCaja(w*.42,PH*.48,.2,mqMat('#33424d',{roughness:.15,metalness:.2,emissive:'#ffcf7a',emissiveIntensity:0}),x-w*.12,y+PH*.56,z0+.42,false);
-      const puerta=mqCaja(w*.16,PH*.72,.2,mqMat('#5a4636'),x+w*.26,y+PH*.36,z0+.42,false);
-      const grupo=[fach,vent,puerta];
-      if(E.terrazas){ // terraza privada delante del bajo
-        const ter=mqCaja(w-.6,.25,5.2,mqMat('#c9714f'),x,.12,z0+3);
-        const muro=mqCaja(w-.6,1.1,.3,mqMat('#a2563c'),x,.55,z0+5.5);
-        const parasol=new T.Mesh(new T.ConeGeometry(1.9,1,8),mqMat('#f4ead5'));parasol.position.set(x-w*.15,2.9,z0+3);parasol.castShadow=true;S.add(parasol);
-        mqCaja(.12,2.6,.12,mqMat('#6b5b4b'),x-w*.15,1.3,z0+3);
-        mqCaja(1.2,.1,1.2,mqMat('#ffffff'),x-w*.15,.9,z0+3);
-        grupo.push(ter,muro,parasol);
-      }
-      // marcador flotante con el estado
-      const pin=new T.Mesh(new T.SphereGeometry(1.7,24,16),new T.MeshStandardMaterial({color:'#2dba8a',emissive:'#000000',roughness:.35}));pin.castShadow=true;
-      pin.position.set(x,(E.terrazas?0:y)+ (E.terrazas?PH+1.6:PH+1.4)+ (p>0&&!E.terrazas?0:0),z0+(E.terrazas?3:1.6));
-      pin.position.y=(E.terrazas?0:y)+PH+(E.terrazas?4.2:3.2);
-      const palo=new T.Mesh(new T.CylinderGeometry(.12,.12,(E.terrazas?PH+4.2:3.2),6),mqMat('#6f7b85'));palo.position.set(pin.position.x,pin.position.y-(E.terrazas?PH+4.2:3.2)/2,pin.position.z);S.add(palo);pin.userData.y0=pin.position.y;
-      pin.rotation.x=Math.PI/2*0;S.add(pin);
-      const anillo=new T.Mesh(new T.RingGeometry(1.4,1.9,32),new T.MeshBasicMaterial({color:'#2dba8a',transparent:true,opacity:0,side:T.DoubleSide}));
-      anillo.rotation.x=-Math.PI/2;anillo.position.set(x,.35,z0+(E.terrazas?3:1.4));S.add(anillo);
-      const ud=AP.uds.filter(u=>u.tipo_id===h[0])[Object.values(MQ.unidades).filter(v=>v.tipo===h[0]).length];
-      if(!ud)return;
-      grupo.concat([pin]).forEach(m=>m.userData.ud=ud.id);
-      MQ.unidades[ud.id]={tipo:h[0],fach,vent,pin,anillo,grupo,pos:new T.Vector3(x,(E.terrazas?PH+3.4:y+PH+2.6),z0+2)};
+    const partes=D.partes.filter(o=>o.e===E.id);if(!partes.length)return;
+    let top=0;const c=new T.Vector3();let n=0;partes.forEach(o=>{top=Math.max(top,o.f*MQ_FH);for(let i=0;i<o.p.length;i+=2){c.x+=o.p[i];c.z-=o.p[i+1];n++;}});c.divideScalar(n);
+    MQ.etiquetas.push({txt:E.nombre,pos:new T.Vector3(c.x,top+7,c.z),edif:true});
+    if(!E.huecos.length)return;
+    const porP={};E.huecos.forEach(h=>{(porP[h[1]]=porP[h[1]]||[]).push(h[0]);});
+    const maxP=Math.max(...Object.values(porP).map(l=>l.length));
+    // tramos de fachada: los más largos hasta tener sitio de sobra
+    const tramos=[];let lon=0;(D.fachadas[E.id]||[]).forEach(f=>{if(lon<maxP*5.5||!tramos.length){tramos.push(f);lon+=f[7];}});
+    const punto=d=>{for(const f of tramos){if(d<=f[7]){const k=d/f[7];return {x:f[0]+(f[2]-f[0])*k,y:f[1]+(f[3]-f[1])*k,f};}d-=f[7];}const f=tramos[tramos.length-1];return {x:f[2],y:f[3],f};};
+    Object.keys(porP).forEach(pl=>{
+      const lista=porP[pl],p=+pl,paso=lon/lista.length;
+      lista.forEach((tipo,k)=>{
+        const q=punto(paso*(k+.5)),f=q.f,nx=f[4],ny=f[5],ang=Math.atan2(f[3]-f[1],f[2]-f[0]);
+        const w=Math.min(paso*.82,6.5),y=p*MQ_FH;
+        const caja=(ww,hh,dd,mat,off,yy)=>{const m=new T.Mesh(new T.BoxGeometry(ww,hh,dd),mat);m.position.set(q.x+nx*off,yy,-(q.y+ny*off));m.rotation.y=ang;m.castShadow=false;m.receiveShadow=true;S.add(m);return m;};
+        const fach=caja(w,MQ_FH*.86,.25,mqMat('#e9edf0'),.2,y+MQ_FH*.5);
+        const vent=caja(w*.5,MQ_FH*.5,.15,mqMat('#33424d',{roughness:.15,metalness:.2,emissive:'#ffcf7a',emissiveIntensity:0}),.36,y+MQ_FH*.55);
+        const grupo=[fach,vent];
+        if(E.terrazas&&p===0){grupo.push(caja(w,.2,3.6,mqMat('#c9714f'),2,.1));}
+        const sale=E.terrazas&&p===0?4.4:2.2;
+        const pin=new T.Mesh(new T.SphereGeometry(1.5,20,14),new T.MeshStandardMaterial({color:'#2dba8a',emissive:'#000000',roughness:.35}));
+        pin.position.set(q.x+nx*sale,y+MQ_FH+1.4,-(q.y+ny*sale));pin.userData.y0=pin.position.y;S.add(pin);
+        const palo=new T.Mesh(new T.CylinderGeometry(.08,.08,MQ_FH+1.4-y*0,6),mqMat('#6f7b85'));palo.position.set(pin.position.x,y+(MQ_FH+1.4)/2,pin.position.z);S.add(palo);
+        const anillo=new T.Mesh(new T.RingGeometry(1.3,1.8,32),new T.MeshBasicMaterial({color:'#2dba8a',transparent:true,opacity:0,side:T.DoubleSide}));
+        anillo.rotation.x=-Math.PI/2;anillo.position.set(q.x+nx*sale,.3,-(q.y+ny*sale));S.add(anillo);
+        const idx=usados[tipo]=(usados[tipo]||0);usados[tipo]++;
+        const ud=AP.uds.filter(u=>u.tipo_id===tipo)[idx];
+        if(!ud)return;
+        grupo.concat([pin]).forEach(m=>m.userData.ud=ud.id);
+        MQ.unidades[ud.id]={tipo,fach,vent,pin,anillo,grupo,pos:new T.Vector3(q.x,y+MQ_FH*.5,-q.y),nor:new T.Vector3(nx,0,-ny)};
+      });
     });
-    MQ.etiquetas.push({txt:E.nombre,pos:new T.Vector3(E.x,alto+4,-E.fondo/2)});
   });
-  MQ.etiquetas.push({txt:'Playa',pos:new T.Vector3(-20,1,66)},{txt:'Mar Cantábrico',pos:new T.Vector3(40,1,110)},{txt:'Paseo marítimo',pos:new T.Vector3(110,1,38)});
-  // etiquetas HTML
+  MQ.etiquetas.push({txt:'Playa de Merón',pos:new T.Vector3(cen.x+40,1,cen.z-330)},{txt:'Mar Cantábrico',pos:new T.Vector3(cen.x+60,1,cen.z-470)});
+  // etiquetas HTML y créditos de los datos
   const capa=document.createElement('div');capa.style.cssText='position:absolute;inset:0;pointer-events:none;';cont.appendChild(capa);
-  MQ.etiquetas.forEach(e=>{const d=document.createElement('div');d.textContent=e.txt;d.style.cssText='position:absolute;transform:translate(-50%,-100%);background:rgba(10,37,64,.82);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap;';capa.appendChild(d);e.el=d;});
+  MQ.etiquetas.forEach(e=>{const d=document.createElement('div');d.textContent=e.txt;d.style.cssText='position:absolute;transform:translate(-50%,-100%);background:'+(e.edif?'rgba(10,37,64,.85)':'rgba(255,255,255,.85)')+';color:'+(e.edif?'#fff':'#0a2540')+';font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap;';capa.appendChild(d);e.el=d;});
+  const cred=document.createElement('div');cred.textContent='Ortofoto PNOA © IGN · Edificios © D.G. del Catastro';cred.style.cssText='position:absolute;right:14px;bottom:76px;font-size:10px;color:#3a4650;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:4px;';capa.appendChild(cred);
   // interacción: clic (sin arrastrar) selecciona, pasar el ratón enseña aviso
   const ray=new T.Raycaster(),pt=new T.Vector2();let p0=null;
   const pick=ev=>{const r=R.domElement.getBoundingClientRect();pt.x=((ev.clientX-r.left)/r.width)*2-1;pt.y=-((ev.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pt,C);
@@ -6427,10 +6498,8 @@ function mqBucle(){
   const visible=document.getElementById('page-apartamentos').classList.contains('active')&&document.querySelector('#ap-mapa-card .m3d').style.display!=='none';
   if(!visible)return;
   const t=(performance.now()-MQ.t0)/1000;
-  // olas
-  const a=MQ.mar.geometry.attributes.position,b=MQ.marBase;for(let i=0;i<a.count;i++){const x=b[i*3],y=b[i*3+1];a.array[i*3+2]=Math.sin(x*.05+t*1.1)*.35+Math.cos(y*.08+t*.8)*.3;}a.needsUpdate=true;
   // anillos de llegada que laten y marcadores que flotan
-  Object.values(MQ.unidades).forEach(u=>{if(u.anillo.userData.on){const k=(t*.7)%1;u.anillo.scale.setScalar(1+k*.9);u.anillo.material.opacity=(1-k)*.9;}u.pin.position.y=u.pin.userData.y0+Math.sin(t*2+u.pos.x)*.18;});
+  Object.values(MQ.unidades).forEach(u=>{if(u.anillo.userData.on){const k=(t*.7)%1;u.anillo.scale.setScalar(1+k*.9);u.anillo.material.opacity=(1-k)*.9;}u.pin.position.y=u.pin.userData.y0+Math.sin(t*2+u.pos.x)*.12;});
   MQ.O.update();MQ.R.render(MQ.S,MQ.C);
   // etiquetas
   const e=document.getElementById('m3d-esc'),w=e.clientWidth,h=e.clientHeight;
@@ -6438,7 +6507,7 @@ function mqBucle(){
 }
 function m3dGira(g){if(!MQ.ok)return;const O=MQ.O,off=MQ.C.position.clone().sub(O.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),g*Math.PI/180);MQ.C.position.copy(O.target).add(off);}
 function m3dZoom(z){if(!MQ.ok)return;const O=MQ.O,off=MQ.C.position.clone().sub(O.target);off.multiplyScalar(z>0?.85:1.18);if(off.length()<O.minDistance||off.length()>O.maxDistance)return;MQ.C.position.copy(O.target).add(off);}
-function m3dVistaTop(){if(!MQ.ok)return;const O=MQ.O;const top=MQ.C.position.y>O.target.y+200;MQ.C.position.set(O.target.x+(top?40:0.1),top?120:300,O.target.z+(top?170:0.1));}
+function m3dVistaTop(){if(!MQ.ok)return;const O=MQ.O;const top=MQ.C.position.y>O.target.y+300;MQ.C.position.set(O.target.x+(top?-90:0.1),top?165:420,O.target.z+(top?-300:0.1));}
 function m3dDia(n){m3dPon(Math.min(60,Math.max(0,M3.dia+n)));}
 function m3dPon(n){
   M3.dia=n;const d=m3dIso(n);const rg=document.getElementById('m3d-rango');if(rg)rg.value=n;
@@ -6469,8 +6538,8 @@ function m3dTip(ev,u){
 }
 function m3dMarca(){m3dPon(M3.dia);}
 function m3dSel(id){M3.sel=id;M3.tipoSel=null;m3dPon(M3.dia);
-  const m=MQ.unidades[id];if(m&&MQ.ok){const O=MQ.O,off=MQ.C.position.clone().sub(O.target);const nt=m.pos.clone();nt.y=4;O.target.lerp(nt,.6);MQ.C.position.copy(O.target).add(off.multiplyScalar(.8));}}
-function m3dTipo(id){M3.tipoSel=M3.tipoSel===id?null:id;M3.sel=null;const u=AP.uds.find(x=>x.tipo_id===id);if(u&&MQ.unidades[u.id]&&MQ.ok){MQ.O.target.copy(MQ.unidades[u.id].pos).setY(4);}m3dLado();}
+  const m=MQ.unidades[id];if(m&&MQ.ok){const O=MQ.O,off=MQ.C.position.clone().sub(O.target);O.target.copy(m.pos);if(m.nor)MQ.C.position.copy(m.pos).addScaledVector(m.nor,80).add(new THREE.Vector3(0,48,0));else{if(off.length()>120)off.setLength(120);MQ.C.position.copy(O.target).add(off);}}}
+function m3dTipo(id){M3.tipoSel=M3.tipoSel===id?null:id;M3.sel=null;const u=AP.uds.find(x=>x.tipo_id===id);if(u&&MQ.unidades[u.id]&&MQ.ok){MQ.O.target.copy(MQ.unidades[u.id].pos);}m3dLado();}
 function m3dLado(){
   const L=document.getElementById('m3d-lado');if(!L)return;const d=m3dIso(M3.dia);
   if(!M3.sel){
