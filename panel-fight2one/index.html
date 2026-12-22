@@ -402,6 +402,19 @@ async function borrar(tabla,id){ const r=await sb.from(tabla).delete().eq('id',i
 
 /* ───────── Cálculos ───────── */
 const pel=id=>S.peleadores.find(p=>p.id===id);
+/* Portal del peleador: enlace privado f2one.es/peleador/#clave (sale de f2o_peleadores.portal_token) */
+const enlacePortal=p=>p?.portal_token?`https://f2one.es/peleador/#${p.portal_token}`:'';
+function bloquePortal(p){
+  if(!p.portal_token) return `<div class="grupo">Portal del peleador</div><p class="sub">Falta activar el portal en la base de datos.</p>`;
+  const visto=p.portal_visto?`Lo abrió por última vez el ${new Date(p.portal_visto).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Aún no lo ha abierto';
+  const msg=`Hola ${(p.nombre||'').split(' ')[0]}, este es tu enlace de F2ONE. Ahí tienes tu combate, viaje, hotel, pesaje y horario, y puedes subir tu licencia y el certificado médico: ${enlacePortal(p)}`;
+  const tel=(p.telefono||'').replace(/[^\d]/g,'');
+  return `<div class="grupo">Portal del peleador</div>
+    <p class="sub">Su página con todo lo de su pelea. Lo que subas aquí lo ve él, y lo que él sube te llega a Documentos. ${visto}.</p>
+    <div class="dos"><button type="button" class="btn" onclick="copiarPortal('${p.id}')">🔗 Copiar enlace</button>
+    ${tel?`<a class="btn acc" href="https://wa.me/${esc(tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">📲 Enviar por WhatsApp</a>`:`<a class="btn" href="${esc(enlacePortal(p))}" target="_blank" rel="noopener">👁️ Ver su portal</a>`}</div>`;
+}
+window.copiarPortal=id=>{ const u=enlacePortal(pel(id)); if(!u) return; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>prompt('Copia el enlace:',u)); };
 const nombrePel=id=>pel(id)?.nombre||'Por decidir';
 const papelesDe=pid=>TIPOS_PAPEL.map(t=>({tipo:t,fila:S.papeles.find(x=>x.peleador_id===pid&&x.tipo===t)}));
 const papelPendiente=pid=>papelesDe(pid).filter(x=>x.fila?.estado!=='ok');
@@ -895,6 +908,7 @@ const FORMS={
     ${campo('Foto (enlace)',inp('foto_url',p?.foto_url,'type="url" placeholder="https://…"'))}
     ${campo('Notas',`<textarea name="notas">${esc(p?.notas||'')}</textarea>`)}
     ${p?bloqueArchivos('peleador_id',p.id,{peleador_id:p.id}):''}
+    ${p?bloquePortal(p):''}
     ${p?.telefono?`<a class="btn ancho" href="https://wa.me/${esc(p.telefono.replace(/[^\d]/g,''))}" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>`:''}`,
     leer:f=>({ nombre:f.nombre.trim(), apodo:f.apodo||null, pais:f.pais||null, ciudad:f.ciudad||null, gimnasio:f.gimnasio||null, telefono:f.telefono||null, email:f.email||null, modalidad:f.modalidad||null, peso:f.peso||null, record:f.record||null, foto_url:f.foto_url||null, notas:f.notas||null }) },
   combate:{ tabla:'f2o_combates', titulo:'Combate', fila:id=>S.combates.find(x=>x.id===id), html:c=>`
