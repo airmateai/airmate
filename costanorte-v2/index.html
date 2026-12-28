@@ -353,7 +353,7 @@ footer .bajo{margin-top:50px;padding-top:22px;border-top:1px solid #2c2c2c;displ
 </div></header>
 
 <div class="hs"><div class="hero">
- <video class="hero-img" src="img/hero-scroll.mp4" poster="img/hero-scroll.jpg" muted playsinline preload="auto" aria-label="Surfistas de Costa Norte entrando en las olas de Merón"></video>
+ <img class="hero-img" src="img/hero-surf.jpg" alt="Surfistas de Costa Norte en las olas de Merón" fetchpriority="high">
  <div class="h2t"><span>Más de veinte años</span><span>en el Cantábrico</span></div>
  <div class="hbar"><i></i></div>
  <div class="c">
@@ -638,23 +638,18 @@ footer .bajo{margin-top:50px;padding-top:22px;border-top:1px solid #2c2c2c;displ
 <script>
 (function(){
 const w=document.querySelector('.hs');if(!w)return;
-const v=w.querySelector('video'),c=w.querySelector('.hero .c'),t=w.querySelector('.h2t'),ts=[...t.children],bar=w.querySelector('.hbar i'),hero=w.querySelector('.hero');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.loop=true;v.play().catch(()=>{});return}
-let target=0,cur=0,dur=8;
-fetch(v.getAttribute('src')).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b);v.load()}).catch(()=>{});
-v.addEventListener('loadedmetadata',()=>{dur=v.duration||8});
-const unlock=()=>{v.play().then(()=>v.pause()).catch(()=>{})};unlock();addEventListener('touchstart',unlock,{once:true,passive:true});
+const c=w.querySelector('.hero .c'),t=w.querySelector('.h2t'),ts=[...t.children],bar=w.querySelector('.hbar i'),hero=w.querySelector('.hero');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const hd=document.querySelector('header');function prog(){const hh=hd?hd.offsetHeight:0;w.style.setProperty('--hh',hh+'px');const r=w.getBoundingClientRect();return Math.min(1,Math.max(0,(hh-r.top)/(w.offsetHeight-(innerHeight-hh))))}
 function upd(){
- const p=prog();target=p;
+ const p=prog();
  c.style.opacity=Math.max(0,1-p*2.6);c.style.transform='translateY('+(-p*120)+'px) scale('+(1+p*.15)+')';
  const q=Math.min(1,Math.max(0,(p-.42)/.3)),out=Math.min(1,Math.max(0,(p-.86)/.14));
  t.style.opacity=q*(1-out);ts.forEach((s,k)=>s.style.transform='translateY('+((1-Math.min(1,Math.max(0,(p-.42-k*.08)/.25)))*40)+'px)');
  bar.style.transform='scaleX('+p+')';
  hero.style.setProperty('--os',.18+p*.25);
 }
-function loop(){cur+=(target-cur)*.12;if(Math.abs(target-cur)>.0005&&v.readyState>=2){try{v.currentTime=cur*(dur-.05)}catch(e){}}requestAnimationFrame(loop)}
-addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();loop();
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
 })();
 </script>
 </body>
