@@ -89,6 +89,8 @@ h2.cond{font-size:30px;margin-bottom:14px}
 .ios{position:fixed;left:50%;bottom:calc(76px + var(--safe-b));transform:translateX(-50%);width:min(400px,92%);background:var(--negro);color:#fff;padding:16px;font-size:13.5px;line-height:1.5;display:none;z-index:9}
 .ios b{color:#fff}
 .ios button{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font-size:22px}
+.cta2{display:flex;gap:0;margin-bottom:6px}.cta2 button{flex:1;background:#fff;border:2px solid var(--negro);font:800 13px Archivo;text-transform:uppercase;letter-spacing:.05em;padding:11px}.cta2 button.on{background:var(--negro);color:#fff}
+.err{color:var(--rojo);font-size:13px;font-weight:700;margin-top:10px;min-height:1px}.fila .p.est{font-size:13px;font-weight:800;font-stretch:100%;text-transform:uppercase}.fila .p.est.ok{color:#15803d}.fila .p.est.pe{color:#b45309}.fila .p.est.ca{color:var(--gris)}
 </style>
 </head>
 <body>
@@ -161,11 +163,7 @@ h2.cond{font-size:30px;margin-bottom:14px}
      <a href="https://www.instagram.com/costanorteescueladesurf/" target="_blank" rel="noopener">Instagram</a>
      <a href="/costanorte-v2/">Web de Costa Norte</a>
     </div>
-    <div class="form" style="margin-top:24px">
-     <div class="eti">Tu perfil</div>
-     <label for="f-nom">Tu nombre</label><input id="f-nom" autocomplete="name" placeholder="Nombre y apellido">
-     <button class="btn neg" id="g-nom">Guardar</button>
-    </div>
+    <div class="form" id="cuenta" style="margin-top:24px"></div>
    </div>
   </section>
  </main>
@@ -213,17 +211,75 @@ Promise.all([
   document.getElementById('m-txt').textContent=(d!=null?'Viento del '+dirs[Math.round(d/45)%8]+' · ':'')+'Aire '+f(cw.temperature_2m,0)+' °C';
 }).catch(()=>{document.getElementById('m-txt').textContent='Previsión no disponible ahora'});
 
-// reservas y bono
+// ── cuenta de cliente (Supabase, funciones cn_app_*) ──
+const SB='https://vjofxmfwdybktpwiuanc.supabase.co/rest/v1/rpc/',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqb2Z4bWZ3ZHlia3Rwd2l1YW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0NzU5NDYsImV4cCI6MjA5MDA1MTk0Nn0.ixU-33c0FEkO7F5xjWb3YHkvj_pQuR0gsJETrGA8ZTE';
+let TOK=localStorage.getItem('cn_tok')||'',DATOS=null,cuentaModo='alta';
+async function rpc(f,body){
+  const r=await fetch(SB+f,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}
+  if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;throw e}
+  return j;
+}
+const ERR={nombre:'Escribe tu nombre.',email:'Revisa el email.',telefono:'Revisa el teléfono (9 cifras).',pass:'La contraseña necesita al menos 6 caracteres.',existe:'Ya hay una cuenta con ese email. Entra con tu contraseña.',bloqueado:'Demasiados intentos. Prueba en 15 minutos.'};
+const fFecha=(d,o)=>new Date(d).toLocaleDateString('es-ES',o);
+const EST={confirmed:['Confirmada','ok'],confirmada:['Confirmada','ok'],pending:['Pendiente','pe'],pendiente:['Pendiente','pe'],cancelled:['Cancelada','ca'],cancelada:['Cancelada','ca'],completed:['Hecha','ca']};
+const est=e=>{const x=EST[e]||[e,'pe'];return `<span class="p est ${x[1]}">${esc(x[0])}</span>`};
+async function cargar(){
+  if(!TOK||demo){DATOS=null;return}
+  try{DATOS=await rpc('cn_app_mis_datos',{p_token:TOK})}
+  catch(e){if(/sesion/.test(e.message)){TOK='';localStorage.removeItem('cn_tok')}DATOS=null}
+}
+function pintarCuenta(){
+  const c=document.getElementById('cuenta');
+  if(DATOS){
+    c.innerHTML=`<div class="eti">Tu cuenta</div><div style="font-weight:800;font-size:18px">${esc(DATOS.nombre)}</div><div style="color:var(--gris);font-size:13px">${esc(DATOS.email)}</div>
+    <p class="nota" style="margin-top:10px"><span>Tus reservas aparecen solas si usas este mismo email y teléfono al reservar.</span></p><button class="btn bl" id="c-salir">Cerrar sesión</button>`;
+    document.getElementById('c-salir').onclick=async()=>{try{await rpc('cn_app_salir',{p_token:TOK})}catch{}TOK='';localStorage.removeItem('cn_tok');DATOS=null;pintarTodo()};
+    return;
+  }
+  const alta=cuentaModo==='alta';
+  c.innerHTML=`<div class="eti">Tu cuenta</div><div class="cta2"><button data-m="alta" class="${alta?'on':''}">Crear cuenta</button><button data-m="entrar" class="${alta?'':'on'}">Entrar</button></div>
+  ${alta?'<label for="c-nom">Nombre y apellido</label><input id="c-nom" autocomplete="name">':''}
+  <label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email" inputmode="email">
+  ${alta?'<label for="c-tel">Teléfono</label><input id="c-tel" type="tel" autocomplete="tel" inputmode="tel">':''}
+  <label for="c-pass">Contraseña</label><input id="c-pass" type="password" autocomplete="${alta?'new-password':'current-password'}">
+  ${alta?'<p class="nota" style="margin-top:10px"><span>Usa el mismo email y teléfono con los que reservas: así vemos tus clases, tu apartamento y tu bono.</span></p>':''}
+  <div class="err" id="c-err"></div><button class="btn" id="c-ok">${alta?'Crear mi cuenta':'Entrar'}</button>`;
+  c.querySelectorAll('.cta2 button').forEach(b=>b.onclick=()=>{cuentaModo=b.dataset.m;pintarCuenta()});
+  document.getElementById('c-ok').onclick=async()=>{
+    const v=id=>(document.getElementById(id)?.value||'').trim(),er=document.getElementById('c-err'),bt=document.getElementById('c-ok');
+    er.textContent='';bt.disabled=true;bt.textContent='Un momento…';
+    try{
+      const t=alta?await rpc('cn_app_registro',{p_nombre:v('c-nom'),p_email:v('c-email'),p_telefono:v('c-tel'),p_pass:document.getElementById('c-pass').value})
+                  :await rpc('cn_app_login',{p_email:v('c-email'),p_pass:document.getElementById('c-pass').value});
+      if(!t){er.textContent='Email o contraseña incorrectos.';return}
+      TOK=t;localStorage.setItem('cn_tok',t);await cargar();pintarTodo();
+      document.querySelector('.tabs button[data-p="inicio"]').click();
+    }catch(e){er.textContent=e.status===404?'Las cuentas se activan en breve.':(ERR[e.message]||'No se ha podido. Inténtalo otra vez.')}
+    finally{bt.disabled=false;bt.textContent=alta?'Crear mi cuenta':'Entrar'}
+  };
+}
+function irCuenta(m){cuentaModo=m||'alta';pintarCuenta();document.querySelector('.tabs button[data-p="mas"]').click();setTimeout(()=>document.getElementById('cuenta').scrollIntoView({behavior:'smooth'}),50)}
 function pintar(){
   const r=document.getElementById('mis-res');
+  const nombre=demo?perfil.nombre:(DATOS&&DATOS.nombre)||'';
+  document.getElementById('saludo').textContent=(h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+(nombre?', '+nombre.split(' ')[0]:'');
   if(demo){
     r.innerHTML='<span class="demo">Vista de ejemplo</span>'+
     '<div class="fila"><div class="t"><h3>Clase de surf · iniciación</h3><p>Sábado 9:30 · playa de Merón</p></div><span class="p">Confirmada</span></div>'+
     '<div class="fila"><div class="t"><h3>Apartamento bajo con terraza</h3><p>14 → 16 de marzo · 2 personas</p></div><span class="p">Pagada</span></div>';
+  }else if(DATOS){
+    const ahora=Date.now(),cl=(DATOS.clases||[]).filter(x=>new Date(x.inicio).getTime()>ahora-3*3600e3),ap=(DATOS.apartamentos||[]).filter(x=>new Date(x.salida+'T12:00').getTime()>=ahora-864e5);
+    let html=cl.map(x=>`<div class="fila"><div class="t"><h3>${esc(x.servicio||'Clase')}</h3><p>${esc(fFecha(x.inicio,{weekday:'long',day:'numeric',month:'long'}))} · ${esc(new Date(x.inicio).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}))}</p></div>${est(x.estado)}</div>`).join('')+
+      ap.map(x=>{const pend=Math.max(0,(+x.total||0)-(+x.pagado||0));return `<div class="fila"><div class="t"><h3>${esc(x.tipo)}</h3><p>${esc(fFecha(x.entrada+'T12:00',{day:'numeric',month:'short'}))} → ${esc(fFecha(x.salida+'T12:00',{day:'numeric',month:'short'}))} · ${x.adultos+x.ninos} pers. · ${esc(x.codigo)}${pend>0&&x.estado!=='cancelada'?' · faltan '+pend+' €':''}</p></div>${est(x.estado)}</div>`}).join('');
+    r.innerHTML=html||'<div class="vacio">Todavía no tienes reservas con este email y teléfono.<a class="btn" href="/costanorte-v2/reservar/">Reservar una clase</a></div>';
   }else{
-    r.innerHTML='<div class="vacio">Cuando reserves, tus clases y tu apartamento aparecerán aquí.<a class="btn" href="/costanorte-v2/reservar/">Reservar mi primera clase</a></div>';
+    r.innerHTML='<div class="vacio">Crea tu cuenta y aquí verás tus clases, tu apartamento y tu bono.<button class="btn" id="r-alta">Crear mi cuenta</button><button class="btn bl" id="r-entrar">Ya tengo cuenta</button></div>';
+    document.getElementById('r-alta').onclick=()=>irCuenta('alta');document.getElementById('r-entrar').onclick=()=>irCuenta('entrar');
   }
   const b=document.getElementById('bono');
+  const SOCIO='<div class="vent"><div><span>Acceso</span><b>24 h · 7 días</b></div><div><span>Taquilla propia</span><b>Incluida</b></div><div><span>Duchas y vestuarios</span><b>Incluidos</b></div><div><span>Tu material</span><b>Bajo tutela del centro</b></div><div><span>Tienda</span><b>−10 %</b></div></div>'+
+    '<a class="btn" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, quiero hacerme socio del Surf Club Costa Norte.')+'">Quiero ser socio</a><a class="btn bl" href="/costanorte-v2/surf-club/">Ver el Surf Club</a>';
   if(demo){
     b.innerHTML='<span class="demo">Vista de ejemplo</span>'+
     '<div class="pase"><div class="cab"><img src="../img/cn-simbolo.svg" alt=""><b>Surf Club</b></div>'+
@@ -232,15 +288,14 @@ function pintar(){
     '<div class="vent"><div><span>Acceso</span><b>24 h · 7 días</b></div><div><span>Taquilla</span><b>Nº 14</b></div><div><span>Duchas y vestuarios</span><b>Incluidos</b></div><div><span>Tu material</span><b>Bajo tutela del centro</b></div></div>'+
     '<div class="sec" style="padding:22px 0 0"><div class="eti">Bono de clases</div><div style="font-weight:800;font-size:18px">Te quedan 3 de 5 clases</div><div class="clases"><i class="u"></i><i class="u"></i><i></i><i></i><i></i></div></div>';
   }else{
-    b.innerHTML='<div class="pase"><div class="cab"><img src="../img/cn-simbolo.svg" alt=""><b>Surf Club</b></div><div class="nom">Hazte socio</div><div class="num">60 € AL MES · 12 MESES</div><div class="dto">−10 %</div><div class="barras"><div style="opacity:.15"></div><p>TU BONO AQUÍ</p></div></div>'+
-    '<div class="vent"><div><span>Acceso</span><b>24 h · 7 días</b></div><div><span>Taquilla propia</span><b>Incluida</b></div><div><span>Duchas y vestuarios</span><b>Incluidos</b></div><div><span>Tu material</span><b>Bajo tutela del centro</b></div><div><span>Tienda</span><b>−10 %</b></div></div>'+
-    '<a class="btn" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, quiero hacerme socio del Surf Club Costa Norte.')+'">Quiero ser socio</a>'+
-    '<a class="btn bl" href="/costanorte-v2/surf-club/">Ver el Surf Club</a>';
+    const bo=DATOS&&DATOS.bono;
+    b.innerHTML=(bo?'<div class="sec" style="padding:0 0 22px"><div class="eti">Tu bono de clases</div><div style="font-weight:800;font-size:22px">Te quedan '+(+bo.restantes)+' clase'+(+bo.restantes===1?'':'s')+'</div>'+(bo.pack?'<div style="color:var(--gris);font-size:13px">'+esc(bo.pack)+'</div>':'')+'<a class="btn" href="/costanorte-v2/reservar/">Reservar clase</a></div>':'')+
+    '<div class="pase"><div class="cab"><img src="../img/cn-simbolo.svg" alt=""><b>Surf Club</b></div><div class="nom">Hazte socio</div><div class="num">60 € AL MES · 12 MESES</div><div class="dto">−10 %</div><div class="barras"><div style="opacity:.15"></div><p>TU BONO AQUÍ</p></div></div>'+SOCIO;
   }
 }
-pintar();
-document.getElementById('f-nom').value=perfil.nombre&&!demo?perfil.nombre:'';
-document.getElementById('g-nom').onclick=()=>{const v=document.getElementById('f-nom').value.trim();perfil.nombre=v;localStorage.setItem('cn_perfil',JSON.stringify({nombre:v}));document.getElementById('saludo').textContent='Hola'+(v?', '+v.split(' ')[0]:'');document.getElementById('g-nom').textContent='Guardado ✓';setTimeout(()=>document.getElementById('g-nom').textContent='Guardar',1500)};
+function pintarTodo(){pintar();pintarCuenta()}
+pintarTodo();
+cargar().then(pintarTodo);
 
 // instalar
 let pedir;
