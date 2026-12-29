@@ -91,6 +91,27 @@ h2.cond{font-size:30px;margin-bottom:14px}
 .ios button{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font-size:22px}
 .cta2{display:flex;gap:0;margin-bottom:6px}.cta2 button{flex:1;background:#fff;border:2px solid var(--negro);font:800 13px Archivo;text-transform:uppercase;letter-spacing:.05em;padding:11px}.cta2 button.on{background:var(--negro);color:#fff}
 .err{color:var(--rojo);font-size:13px;font-weight:700;margin-top:10px;min-height:1px}.fila .p.est{font-size:13px;font-weight:800;font-stretch:100%;text-transform:uppercase}.fila .p.est.ok{color:#15803d}.fila .p.est.pe{color:#b45309}.fila .p.est.ca{color:var(--gris)}
+
+
+/* tutorial guiado */
+.gt{position:absolute;inset:0;z-index:60;display:none}
+.gt.on{display:block}
+.gt .tapa{position:absolute;inset:0}
+.gt .hueco{position:absolute;border-radius:6px;box-shadow:0 0 0 9999px rgba(10,10,10,.78);transition:all .45s cubic-bezier(.65,0,.35,1);pointer-events:none}
+.gt .hueco:after{content:"";position:absolute;inset:-6px;border:2px solid #fff;border-radius:10px;animation:gtp 1.6s infinite}
+@keyframes gtp{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+.gt .card{position:absolute;left:16px;right:16px;background:#fff;color:var(--negro);padding:18px 18px 16px;transition:top .45s cubic-bezier(.65,0,.35,1),opacity .25s}
+.gt .card:before{content:"";position:absolute;left:var(--fx,50%);width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.gt .card.ab:before{top:-7px}.gt .card.ar:before{bottom:-7px}.gt .card.ce:before{display:none}
+.gt .paso{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--rojo)}
+.gt h3{font-stretch:72%;font-weight:900;text-transform:uppercase;font-size:26px;line-height:.95;margin:6px 0 8px}
+.gt p{font-size:14.5px;line-height:1.45;color:#333}
+.gt .pie{display:flex;align-items:center;gap:10px;margin-top:14px}
+.gt .pts{display:flex;gap:5px;flex:1;min-width:0}.gt .pts i{width:6px;height:6px;border-radius:50%;background:var(--linea)}.gt .pts i.on{background:var(--rojo);width:18px;border-radius:3px}
+.gt .pie button{white-space:nowrap;border:0;font:800 13px Archivo;text-transform:uppercase;letter-spacing:.05em;padding:11px 16px;background:var(--rojo);color:#fff}
+.gt .pie button.sec{background:none;color:var(--gris);padding:11px 6px}
+.gt .bienv{margin:-18px -18px 14px;height:150px;background:url(../img/cn-olas.jpg) center/cover}
+@media (prefers-reduced-motion:reduce){.gt *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -162,6 +183,7 @@ h2.cond{font-size:30px;margin-bottom:14px}
      <a href="https://www.escueladesurfcostanorte.com/checkin/" target="_blank" rel="noopener">Check-in online (apartamentos)</a>
      <a href="https://www.instagram.com/costanorteescueladesurf/" target="_blank" rel="noopener">Instagram</a>
      <a href="/costanorte-v2/">Web de Costa Norte</a>
+     <a href="#" onclick="verTutorial();return false">Cómo funciona la app</a>
     </div>
     <div class="form" id="cuenta" style="margin-top:24px"></div>
    </div>
@@ -174,7 +196,8 @@ h2.cond{font-size:30px;margin-bottom:14px}
   <button data-p="tienda"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 0 1 6 0"/></svg>Tienda</button>
   <button data-p="mas"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Más</button>
  </nav>
- <div class="ios" id="ios"><button onclick="this.parentNode.style.display='none'">×</button><b>Instala la app:</b> toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>«Añadir a pantalla de inicio»</b>.</div>
+ <div class="gt" id="gt"><div class="tapa"></div><div class="hueco" id="gt-h"></div><div class="card" id="gt-c"></div></div>
+<div class="ios" id="ios"><button onclick="this.parentNode.style.display='none'">×</button><b>Instala la app:</b> toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>«Añadir a pantalla de inicio»</b>.</div>
 </div>
 <script>
 const WA='https://wa.me/34609282963?text=';
@@ -303,6 +326,53 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedir=e;doc
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),dentro=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(ios&&!dentro)document.getElementById('inst').style.display='block';
 document.getElementById('inst').onclick=()=>{if(pedir){pedir.prompt();pedir=null}else if(ios){document.getElementById('ios').style.display='block'}};
+
+
+// ── tutorial guiado (primera vez) ──
+(function(){
+  const G=document.getElementById('gt'),H=document.getElementById('gt-h'),C=document.getElementById('gt-c'),APP=document.getElementById('app'),M=document.querySelector('main');
+  const tab=p=>document.querySelector('.tabs button[data-p="'+p+'"]');
+  const PASOS=[
+    {t:'Bienvenido a Costa Norte',d:'Te enseñamos la app en 30 segundos. Clases, surf camps, apartamentos y tienda, todo desde aquí.',bienv:1},
+    {el:()=>document.querySelector('.mar'),pant:'inicio',t:'El mar hoy',d:'La previsión de la playa de Merón: altura de ola, periodo, viento y temperatura del agua. Míralo antes de venir.'},
+    {el:()=>document.querySelector('.acc'),pant:'inicio',t:'¿Qué te apetece?',d:'Toca una foto para ver la clase, el surf camp, los apartamentos o el SUP.'},
+    {el:()=>tab('reservar'),t:'Reservar',d:'Elige qué quieres, el día y la hora. Pagas por transferencia, subes el justificante y te confirmamos.'},
+    {el:()=>tab('bono'),t:'Mi bono',d:'Aquí verás cuántas clases te quedan del bono y tu carnet del Surf Club.'},
+    {el:()=>tab('tienda'),t:'Tienda',d:'Trajes Rip Curl, tablas Norrys y alquiler de material. Pregúntanos por WhatsApp.'},
+    {el:()=>document.getElementById('mis-res'),pant:'inicio',t:'Tus reservas',d:'Crea tu cuenta con el mismo email y teléfono con los que reservas y aquí aparecerán tus clases y tu apartamento.',fin:1},
+  ];
+  let i=0;
+  const cerrar=()=>{G.classList.remove('on');localStorage.setItem('cn_tour','1');tab('inicio').click()};
+  function pintar(){
+    const P=PASOS[i],A=APP.getBoundingClientRect();
+    if(P.pant&&!document.getElementById('p-'+P.pant).classList.contains('on'))tab(P.pant).click();
+    const pts='<div class="pts">'+PASOS.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div>';
+    let bts;
+    if(P.fin)bts=(DATOS?'':'<button class="sec" data-a="x">Ahora no</button>')+'<button data-a="'+(DATOS?'x':'alta')+'">'+(DATOS?'Empezar':'Crear cuenta')+'</button>';
+    else bts=(i===0?'<button class="sec" data-a="x">Saltar</button>':'<button class="sec" data-a="ant">Atrás</button>')+'<button data-a="sig">'+(i===0?'Empezar':'Siguiente')+'</button>';
+    C.innerHTML=(P.bienv?'<div class="bienv"></div>':'')+(i?'<div class="paso">Paso '+i+' de '+(PASOS.length-1)+'</div>':'')+'<h3>'+P.t+'</h3><p>'+P.d+'</p><div class="pie">'+pts+bts+'</div>';
+    C.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='sig'){i++;pintar()}else if(a==='ant'){i--;pintar()}else if(a==='alta'){cerrar();irCuenta('alta')}else cerrar()});
+    if(!P.el){
+      H.style.cssText='left:50%;top:50%;width:0;height:0';
+      C.className='card ce';C.style.top=Math.max(20,(A.height-C.offsetHeight)/2)+'px';return;
+    }
+    const e=P.el();
+    if(M.contains(e)){const r=e.getBoundingClientRect(),m=M.getBoundingClientRect();M.scrollTop+=r.top-m.top-90}
+    requestAnimationFrame(()=>{
+      const r=e.getBoundingClientRect(),pad=8;
+      const x=r.left-A.left-pad,y=r.top-A.top-pad,w=r.width+pad*2,h=Math.min(r.height+pad*2,A.height*.42);
+      H.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      const ch=C.offsetHeight,abajo=y+h+16+ch<A.height-10;
+      C.className='card '+(abajo?'ab':'ar');
+      C.style.top=(abajo?y+h+14:Math.max(10,y-ch-14))+'px';
+      C.style.setProperty('--fx',Math.min(Math.max(x+w/2-16,20),A.width-52)+'px');
+    });
+  }
+  window.verTutorial=()=>{i=0;G.classList.add('on');pintar()};
+  window.addEventListener('resize',()=>{if(G.classList.contains('on'))pintar()});
+  const forzar=new URLSearchParams(location.search).has('tour');
+  if(forzar||(!localStorage.getItem('cn_tour')&&!localStorage.getItem('cn_tok')))setTimeout(verTutorial,600);
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
