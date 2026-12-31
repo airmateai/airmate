@@ -97,7 +97,7 @@ if(!reduce&&'IntersectionObserver' in window){
  mark('.card,.camp,.z,.prod,.hc .hf,.sede img','rvi');
  mark('section h2,.hist h2,.tl-iz h3,.datos .w>div,.hc .ht,.tl-it,.nlb .w>div,.sello,.eti,section p.lead,.foto-esc','rv');
  /* imágenes grandes: deriva suave al hacer scroll */
- var plx=[].slice.call(document.querySelectorAll('.foto-esc,.tl-cab img,.ph img,.kv-ancho img,.kv'));
+ var plx=[].slice.call(document.querySelectorAll('.tl-cab img,.ph img'));
  plx.forEach(function(i){i.classList.add('plx')});
  var tk=false;function moverP(){tk=false;var h=innerHeight;plx.forEach(function(i){var r=i.getBoundingClientRect();if(r.bottom<0||r.top>h)return;var p=(r.top+r.height/2-h/2)/h;i.style.transform='translateY('+(p*-40).toFixed(1)+'px) scale(1.08)'})}
  addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(moverP)}},{passive:true});moverP();
